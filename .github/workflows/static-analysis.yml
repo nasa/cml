@@ -40,6 +40,13 @@ jobs:
           pip3 install --upgrade pip
           pip3 install .
 
+      # Assert that all applicable files have the right license information at
+      # the top.
+      - name: Check license headers
+        uses: apache/skywalking-eyes/header@v0.9.0
+        with:
+          mode: check
+
       # The basenames of all header files need to be unique because our include
       # guards only contain the all-caps basename, not the full paths to files.
       # We don't check files in verif directories since those aren't user-facing
