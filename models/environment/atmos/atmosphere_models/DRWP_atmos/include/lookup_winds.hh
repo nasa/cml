@@ -220,9 +220,9 @@ protected:
                              double min_alt=0,
                              double max_alt=0);
   void compute_average_wind_interp( size_t table_index,
-                             double min_alt=0,
-                             double max_alt=0,
-                             double step_alt=0);
+                             double min_alt,
+                             double max_alt,
+                             double step_alt);
   void calculate_speed_of_sound();
   void calculate_wind_mag_dir();
   void stream_error(int line, const std::string& drwpFileName_);

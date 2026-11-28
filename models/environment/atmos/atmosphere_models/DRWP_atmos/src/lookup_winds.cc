@@ -777,6 +777,15 @@ LookupAtmosWinds::compute_average_wind_interp(
     // Leave average at zero-vector
     return;
   }
+
+  if (step_alt <= 0.0) {
+    CMLMessage::error( __FILE__,__LINE__,
+      "Error computing average wind velocity within specified bounds\n",
+      "Altitude step invalid (", step_alt, ") for given DRWP Binary file.");
+    // Leave average at zero-vector
+    return;
+  }
+
   const auto num_alts = static_cast<size_t>((max_alt_ - min_alt_) / step_alt + 1);
   for (size_t alt = 0; alt < num_alts; ++alt) {
     altitude = min_alt_ + static_cast<double>(alt) * step_alt;
