@@ -45,17 +45,17 @@ class ShadowTrajectory : public SubscriptionBase {
     from a real body to the shadow body  */
   SecondaryTrajModel    traj;    /* (--)
     Prescribed trajectory associated with the shadow body */
-  bool use_integrated_state;     /* (--)
+  bool use_integrated_state{false};     /* (--)
     Optional flag, indicates that the shadow-body should use an integrated
     state instead of the prescribed trajectory.
     Default: false. */
  private:
-  bool use_trans_dynamics; /* (--)
+  bool use_trans_dynamics{false}; /* (--)
     Flag to record the body's translational_dynamics flag at model
     initialization. This must be set to false before the body gets initialized
     by the Dynamics Manager, and gets reset to its original value at model
     activation after the body has a legitimate state and mass properties.*/
-  bool use_rot_dynamics; /* (--)
+  bool use_rot_dynamics{false}; /* (--)
     Flag to record the body's rotational_dynamics flag at model
     initialization. This must be set to false before the body gets initialized
     by the Dynamics Manager, and gets reset to its original value at model
@@ -64,18 +64,17 @@ class ShadowTrajectory : public SubscriptionBase {
  public:
   ShadowTrajectory( const jeod::DynBody & real_body,
                     const TrajModel         & trajectory_data);
-  virtual ~ShadowTrajectory(){};
+  ~ShadowTrajectory() override = default;
 
   void initialize() override;
   void initialize( jeod::BaseDynManager & dyn_manager);
   void initialize_integ();
   void update();
-
- protected:
-  void activate() override;
-
- private:
+  
   ShadowTrajectory (const ShadowTrajectory&) = delete;
   ShadowTrajectory & operator = (const ShadowTrajectory&) = delete;
+ protected:
+  void activate() override;
+  
 };
 #endif

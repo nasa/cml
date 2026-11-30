@@ -9,6 +9,9 @@ PROGRAMMERS:
   )
 **********************************************************************/
 
+#include "jeod/models/dynamics/dyn_body/include/dyn_body.hh"
+#include "jeod/models/dynamics/dyn_manager/include/base_dyn_manager.hh"
+
 #include "../include/shadow_trajectory.hh"
 
 
@@ -19,14 +22,10 @@ ShadowTrajectory::ShadowTrajectory(
   const jeod::DynBody & real_body,
   const TrajModel     & trajectory_data)
   :
-  body(),
   launcher(body,
            real_body), // use real body for both mass and state
   traj( trajectory_data,
-        body),
-  use_integrated_state(false),
-  use_trans_dynamics(false),
-  use_rot_dynamics(false)
+        body)
 
 {
   subscribe_name = "ShadowTrajectory:";
