@@ -132,6 +132,9 @@ class DynamicMassGroup : public SubscriptionBase {
 
   bool is_body_in_group( DynamicMassBody * mass_body_query) const;
   bool is_string_in_group( DynamicMassString * mass_string_query) const;
+
+  const double & get_total_mass() const { return total_mass;}
+  const double & get_total_consumed_mass() const { return total_consumed_mass;}
  protected:
   void test_root_body();
   void add_mass_to_group_internal( DynamicMassBody *mass,
