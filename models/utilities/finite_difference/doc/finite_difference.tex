@@ -41,6 +41,32 @@ It contains the following classes: \begin{itemize}
     \item \verb|Matrix3x3FirstDerivative| is the class used to estimate the first derivative of a matrix set using its class method compute.
 \end{itemize}
 
+\chapter{Requirements}
+\begin{enumerate}
+    \item The model shall provide finite-difference approximations to the derivatives of data-driven variables, using backward-difference techniques
+    to obtain the derivatives from recent history. The model shall provide:
+    \begin{enumerate}
+        \item First-order derivative of
+        \begin{enumerate}
+            \item a scalar variable, and
+            \item a collection of independent scalar variables to include:
+            \begin{enumerate}
+                \item a 3-element vector (e.g. vector velocity from position values)
+                \item a 3x3-matrix (e.g. an inertia matrix)
+            \end{enumerate}
+        \end{enumerate}
+        \item Second-order derivative of
+        \begin{enumerate}
+            \item a scalar variable, and
+            \item a vector of independent scalar variables to include
+            \begin{enumerate}
+                \item a 3-element vector (e.g. vector acceleration from vector position values)
+            \end{enumerate}
+        \end{enumerate}
+    \end{enumerate}
+    \item The model shall be able to handle historical data points that are not equally spaced in time.
+\end{enumerate}
+
 \chapter{Model Specification}
 \section{Code Structure}
 \par The finite difference model contains five classes, which were summarized in the introduction. These classes are all contained in one source file and can be individually instantiated. None of these classes inheret from external classes or each other. In addition to the following documentation, the source code has extensive and detailed comments.
