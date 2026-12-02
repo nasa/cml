@@ -61,12 +61,21 @@ class LvlhSeparationState : public SeparationState
   LvlhSeparationState (const LvlhSeparationState&) = delete;
   LvlhSeparationState& operator = (const LvlhSeparationState&) = delete;
 
+  // Note: kludgy way to get around having an optional 5th and 6th argument.
+  // See issue #169
+  void initialize ( jeod::DynManager  & dyn_manager,
+                    const std::string & planet_name,
+                    jeod::DynBody     & subject_body,
+                    jeod::DynBody     & source_body)
+   {
+     initialize(dyn_manager, planet_name, subject_body, source_body, "", "");
+   }
   void initialize ( jeod::DynManager  & dyn_manager,
                     const std::string & planet_name,
                     jeod::DynBody     & subject_body,
                     jeod::DynBody     & source_body,
-                    const std::string & subject_name = "",
-                    const std::string & source_name = "");
+                    const std::string & subject_name,
+                    const std::string & source_name);
 
   void initialize ( jeod::DynManager   & dyn_manager,
                     jeod::BasePlanet   & planet,
