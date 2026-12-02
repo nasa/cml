@@ -64,8 +64,8 @@ bool Vector3FirstDerivative::compute(
 {
     bool is_good = true;
     for (int i = 0; i < 3; i++) {
-        bool status = scalar_first_derivative[i].compute(value[i], time, derivative[i]);
-        is_good = is_good and status;
+        const bool status = scalar_first_derivative[i].compute(value[i], time, derivative[i]);
+        is_good = is_good && status;
     }
     return is_good;
 }
@@ -82,8 +82,8 @@ bool Matrix3x3FirstDerivative::compute(
     bool is_good = true;
     for (int i = 0; i < 3; i++) {
         for (int j = 0; j < 3; j++) {
-            bool status = scalar_first_derivative[i][j].compute(value[i][j], time, derivative[i][j]);
-            is_good = is_good and status;
+            const bool status = scalar_first_derivative[i][j].compute(value[i][j], time, derivative[i][j]);
+            is_good = is_good && status;
         }
     }
     return is_good;
@@ -149,8 +149,8 @@ bool Vector3SecondDerivative::compute(
 {
     bool is_good = true;
     for (int i = 0; i < 3; i++) {
-        bool status = scalar_second_derivative[i].compute(value[i], time, derivative[i]);
-        is_good = is_good and status;
+        const bool status = scalar_second_derivative[i].compute(value[i], time, derivative[i]);
+        is_good = is_good && status;
     }
 
     return is_good;

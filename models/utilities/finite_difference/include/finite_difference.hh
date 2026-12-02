@@ -48,11 +48,11 @@ class ScalarFirstDerivative {
 
     private:
 
-        int pass_count; /* (--) Number of times compute() has been called */
-        double value_im1; /* (--) Value at i minus 1 */
-        double time_im1; /* (--) Time at i minus 1 */
-        double value_im2; /* (--) Value at i minus 2 */
-        double time_im2; /* (--) Time at i minus 2 */
+        int pass_count{0}; /* (--) Number of times compute() has been called */
+        double value_im1{0.0}; /* (--) Value at i minus 1 */
+        double time_im1{0.0}; /* (--) Time at i minus 1 */
+        double value_im2{0.0}; /* (--) Value at i minus 2 */
+        double time_im2{0.0}; /* (--) Time at i minus 2 */
 };
 
 /****************************************************************************
@@ -107,13 +107,13 @@ class ScalarSecondDerivative {
 
     private:
 
-        int pass_count; /* (--) Number of times compute() has been called */
-        double value_im1; /* (--) Value at i minus 1 */
-        double time_im1; /* (--) Time at i minus 1 */
-        double value_im2; /* (--) Value at i minus 2 */
-        double time_im2; /* (--) Time at i minus 2 */
-        double value_im3; /* (--) Value at i minus 3 */
-        double time_im3; /* (--) Time at i minus 3 */
+        int pass_count{0}; /* (--) Number of times compute() has been called */
+        double value_im1{0.0}; /* (--) Value at i minus 1 */
+        double time_im1{0.0}; /* (--) Time at i minus 1 */
+        double value_im2{0.0}; /* (--) Value at i minus 2 */
+        double time_im2{0.0}; /* (--) Time at i minus 2 */
+        double value_im3{0.0}; /* (--) Value at i minus 3 */
+        double time_im3{0.0}; /* (--) Time at i minus 3 */
 };
 
 /*****************************************************************************
