@@ -1,0 +1,89 @@
+
+% TODO: convert this to 3D
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[scale=1.5]
+    \coordinate (inertial frame origin) at (0, 0, 0);
+    \coordinate (source frame origin) at (1, 3, 0);
+    \coordinate (target frame origin) at (8, 6, 2);
+    \begin{scope}[ultra thick,color=tol bright green] % inertial reference frame
+        \draw
+            (inertial frame origin) node[label=135:{Inertial Frame}] {}
+            -- 
+            +(1, 0, 0) node[canvas is xy plane at z=0,label=0:{$\hat{x}$}] {};
+        \draw
+            (inertial frame origin) 
+            -- 
+            +(0, 1, 0) node[canvas is xy plane at z=0,label=90:{$\hat{y}$}] {};
+        \draw
+            (inertial frame origin) 
+            -- 
+            +(0, 0, 1) node[canvas is yz plane at x=0,label=90:{$\hat{z}$}] {};
+    \end{scope}
+    \begin{scope}[ultra thick,color=tol bright red] % source reference frame
+        \draw
+            (source frame origin) node[label=135:{Source Frame}] {}
+            -- 
+            +(1, 0, 0) node[canvas is xy plane at z=0,label=0:{$\hat{x}$}] {};
+        \draw
+            (source frame origin) 
+            -- 
+            +(0, 1, 0) node[canvas is xy plane at z=0,label=90:{$\hat{y}$}] {};
+        \draw
+            (source frame origin) 
+            -- 
+            +(0, 0, 1) node[canvas is yz plane at x=0,label=90:{$\hat{z}$}] {};
+    \end{scope}
+    \begin{scope}[rotate=315,ultra thick,color=tol bright yellow] % target reference frame
+        \draw
+            (target frame origin) node[label=135:{Target Frame}] {}
+            -- 
+            +(1, 0, 0) node[canvas is xy plane at z=0,label=315:{$\hat{x}$}] {};
+        \draw
+            (target frame origin) 
+            -- 
+            +(0, 1, 0) node[canvas is xy plane at z=0,label=45:{$\hat{y}$}] {};
+        \draw[rotate=-315]
+            (target frame origin) 
+            -- 
+            +(0, 0, 1) node[canvas is yz plane at x=0,label=90:{$\hat{z}$}] {};
+    \end{scope}
+    \begin{scope}[color=tol bright purple, arrows=-{Latex}]
+        \draw
+            (inertial frame origin)
+            -- node[above left] {$\mathbf{R_{source}^{I}}$}
+            (source frame origin);
+        \draw
+            (source frame origin)
+            -- node[above left] {$\mathbf{R_{rel}^{source}}$}
+            (target frame origin);
+        \draw
+            (inertial frame origin)
+            -- node[below right] {$\mathbf{R_{target}^{I}}$}
+            (target frame origin);
+    \end{scope}
+    \draw[draw=none]
+        (source frame origin) +(1, 0, 0) coordinate (X) 
+        -- 
+        (source frame origin) coordinate (B) 
+        --
+        (target frame origin) coordinate (C)
+        pic[color=tol bright blue, draw, radius=2cm, "$\theta$", angle eccentricity=2.5] {angle = X--B--C};
+    \draw[dashed,color=tol bright blue]
+        (source frame origin) 
+        -- node[midway,left] {$\sqrt{y^2+z^2}$}
+        ++(0, 3, 2) coordinate (D)
+        --
+        (target frame origin);
+    \pic[color=tol bright blue, draw, angle radius=0.25cm] {right angle=C--D--B};
+    \draw[draw=none]
+        (source frame origin) +(0, 1, 0) coordinate (Y)
+        --
+        (B)
+        --
+        (D)
+        pic[canvas is yz plane at x=0, color=tol bright blue, draw, radius=1cm, "$\phi$", angle eccentricity=2] {angle = Y--B--D};
+\end{tikzpicture}
+\caption{Geometric illustration of reference frames and vectors}
+\label{fig:illustration}
+\end{figure}

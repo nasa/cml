@@ -1,0 +1,733 @@
+\documentclass[11pt,fleqn]{report}
+\usepackage{graphicx}
+\usepackage{amssymb}
+\usepackage{longtable}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{float}
+\usepackage{url}
+\usepackage{multirow}
+\usepackage{makecell}
+\usepackage{siunitx}
+\sisetup{
+        table-alignment-mode=format,
+        table-number-alignment=center,
+        % table-auto-round=true,
+        table-format=2.6,
+        round-mode=places,
+        round-precision=6,
+        round-pad=false,
+        round-zero-positive=false,
+        retain-negative-zero=true,
+        group-digits=false,
+        per-mode=single-symbol
+}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usetikzlibrary{angles}
+\usetikzlibrary{quotes}
+\usetikzlibrary{3d}
+
+\usepackage{pifont}
+\newcommand{\cmark}{\ding{51}}%
+\newcommand{\xmark}{\ding{55}}%
+
+\newcommand{\itbf}[1]{\textit{\textbf{#1}}}
+
+\usepackage{cml}
+\usepackage{paul_tol_colours}
+\lstnewenvironment{codeXML}
+    {\lstset{basicstyle=\small\ttfamily,
+             language=XML,
+             xleftmargin=0.0in,
+             xrightmargin=0.0in,
+             backgroundcolor=\color{Orchid!60}, % 60% orchid, 40% white
+             escapeinside={\%*}{*)}, %  .tex file characters inside %*...*) are
+                                     %  treated as Tex commands.
+            }
+    }
+    { }
+
+\newcommand{\ModelName}{Boresight}
+\newcommand{\ModelAuthor}{Hirad Mirhashemi}
+\newcommand{\ModelAffiliation}{Odyssey Space Research}
+\newcommand{\ModelDate}{July 2025}
+\pagestyle{plain}
+\usepackage[parfill]{parskip}
+\usepackage[margin=1.5cm]{caption}
+\usepackage{subfig}
+
+\begin{document}
+\titlePage
+\clearpage % Reset page number
+\pagenumbering{roman}
+\tableofcontents % Print table of contents
+\vfill
+{\Large \textbf {Revision History}}
+{\large
+\begin{center}
+\begin{tabular}{|l||l|l|l|}
+\hline
+ \textbf{Version} & \textbf{Date} & \textbf{Author} & \textbf{Purpose} \\ \hline
+ \hline
+1 & July 2025 & Hirad Mirhashemi & Initial Version \\ \hline
+2 & November 2026 & Zachary Bottorff & Updates including clock angle and rates of change \\ \hline
+\end{tabular}
+\end{center}
+}
+
+\chapter{Introduction} % Make a "chapter" heading
+\pagenumbering{arabic} % Start text with arabic 1
+
+The Boresight model provides a geometric relationship between two reference frames defined by either known frames or known vehicle point names. It is primarily used to compute
+the line-of-sight vector from the source to the target and determine how well-aligned one of the source frame's axes is with that direction. It functions more broadly
+as a spherical-coordinate representation of one reference frame with respect to another. The model is defined by the following rules:
+\begin{itemize}
+    \item \textbf{Origin:} The boresight vector originates at the origin of the source frame.
+    \item \textbf{Direction:} The vector from the source frame origin to the target frame origin (also known as the relative position vector between the two frame origins)
+    defines the boresight direction.
+    \item \textbf{Pointing Misalignment:} The model computes the angle between the chosen axis of the source frame and the boresight direction vector. This angle quantifies the
+    misalignment between the source's primary pointing axis and the actual direction to the target.
+    \item \textbf{Clock Angle:} The model computes a secondary angle that additionally defines a rotation about the
+    chosen axis, giving the other angle needed to render the position of the target origin in spherical coordinates.
+\end{itemize}
+
+\chapter {Requirements}
+\section{Nomenclature and Concepts}
+In this documentation, the boresight uses the terms \textit{source-frame} and \textit{target-frame}, which are defined as follows:
+\begin{itemize}
+    \item \textit{Source-frame}: The reference frame located at the origin of the observing system (e.g., sensor or spacecraft that is observed) 
+            from which the boresight vector originates. This defines the orientation and position of the observer.
+    \item \textit{Target-frame}: The reference frame located at the origin of the object or point of interest to be observed. This defines the
+            position of the observed point to which the boresight vector will point to.
+\end{itemize}
+
+\section{Requirements}
+\begin{enumerate}
+    \item The model shall accept as input the source reference frame and target reference frame.
+    \item The model shall output the boresight misalignment angle as a scalar quantity.
+    \item The model shall output the clock angle as a scalar quantity.
+    \item The model shall output the range rate between reference frames as a scalar quantity.
+    \item The model shall output the boresight misalignment angle rate as a scalar quantity.
+    \item The model shall output the clock angle rate as a scalar quantity.
+\end{enumerate}
+
+\chapter{Model Specification}
+\section{Model Overview}
+The \textbf{Boresight} model computes the relative position of a \textit{target-frame} with respect to a \textit{source-frame}, and calculates the angle between the
+chosen of the \textit{source-frame} and the vector pointing to the \textit{target-frame} from the \textit{source-frame}.
+This model does not construct a new \texttt{RefFrame}; it simply provides geometric information about the relationship between two existing frames.
+The class inherits from \texttt{SubscriptionBase}, allowing the model to participate in the simulation's activation and update lifecycle. When active, it subscribes
+to both the source and target frames so that their state will be computed by the \texttt{DynManager}.
+
+The current implementation of this model uses \texttt{std::atan2} and vector
+dot products to determine angles and rates of change. Therefore, it is sensitive
+to whether zeroes are positive or negative. If inputs include negative zeroes,
+the outputs may be expressed in a physically equivalent but numerically different
+manner than if those zeroes had been positive. This is because it is not assumed that
+a floating point zero means precisely zero, but rather a value too small to be expressed
+in the number of bits available.
+
+\section{Code Structure}
+\subsection{Data Elements}
+\subsubsection{Class Members}
+
+\begin{longtable}{|l|l|p{3cm}|l|l|l|}
+\hline
+\textbf{Type} & \textbf{Name} & \textbf{Purpose} & \textbf{Units} & \textbf{Protection} & \textbf{Default} \\
+\hline
+double[3]       & rel\_pos              & Relative position of the target frame with respect to the source frame, expressed in the source frame. & \unit{\metre} & public & \{0.0, 0.0, 0.0\} \\ \hline
+double          & range                 & Distance between the source and target frames & \unit{\metre} & public & 0.0 \\ \hline
+double          & sight\_angle          & Angle between the source frame's chosen axis and the source-to-target vector. & \unit{\radian} & public & 0.0 \\ \hline
+double          & clock\_angle          & Angle between second source-frame axis and the projection of rel\_pos onto the plane containing the remaining two axes & \unit{\radian} & public & 0.0 \\ \hline
+double          & range\_rate           & Rate of change of range between source and target frames based on relative velocity & \unit{\metre\per\second} & public & 0.0 \\ \hline
+double          & sight\_angle\_rate    & Rate of change of sight\_angle based on relative velocity & \unit{\radian\per\second} & public & 0.0 \\ \hline
+double          & clock\_angle\_rate    & Rate of change of clock\_angle based on relative velocity & \unit{\radian\per\second} & public & 0.0 \\ \hline
+AxisIndex[3]    & axis\_indices         & Array of axis enumerations to specify angle definitions & -- & protected & \{1, 2, 3\} \\ \hline
+bool            & frames\_subscribed    & Tracks whether this instance has subscribed to the source and target frames. & -- & protected & false \\ \hline
+const RefFrame * & source               & Pointer to the \textit{source-frame}. & -- & protected & NULL \\ \hline
+const RefFrame * & target               & Pointer to the \textit{target-frame}. & -- & protected & NULL \\ \hline
+RefFrameState   & rel\_state            & Relative state of the \textit{target-frame} with respect to the \textit{source-frame} & -- & protected & RefFrameState() \\ \hline
+\caption{Boresight class members}
+\end{longtable}
+
+Note: \texttt{axis\_indices} is a 3-element array of \texttt{AxisIndex} enumerations,
+as shown in Table \ref{table:AxisIndex}.
+This parameter allows for the user to define which angles the
+boresight model produces. The first element of \texttt{axis\_indices} 
+specifies the axis from which \texttt{sight\_angle} is measured. Then,
+\texttt{clock\_angle} is measured from the second axis listed in 
+\texttt{axis\_indices} toward the final axis, confined
+to the plane containing the last two axes. Each axis can also be flipped
+to its negative counterpart.
+
+Internally, the model computes the pointing misalignment angle from the
+x-axis and computes the clock angle in the yz-plane, starting from +y and
+increasing toward +z. To allow the user to specify arbitrary axes,
+the model first transforms the relative state coordinates such that the
+chosen boresight axis becomes the x-axis and the second and third axes become
+the y-axis and z-axis, respectively.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{|l|l|}
+\hline
+\textbf{Enumeration Name} & \textbf{Value} \\ \hline \hline
+X\_AXIS & 1 \\ \hline
+Y\_AXIS & 2 \\ \hline
+Z\_AXIS & 3 \\ \hline
+NEG\_X\_AXIS & -1 \\ \hline
+NEG\_Y\_AXIS & -2 \\ \hline
+NEG\_Z\_AXIS & -3 \\ \hline
+\end{tabular}
+\caption{Enumeration options for \texttt{AxisIndex}}
+\label{table:AxisIndex}
+\end{table}
+
+Note: The \texttt{source} and \texttt{target} members are stored as pointers rather than references
+because the corresponding frames may not exist at construction time. These pointes are declared 
+\texttt{const} to prevent unintended modification of the frames. However, their const-ness must be 
+temporarily removed when performing subscriptions to ensure the frames are active for the 
+\texttt{DynManager}.
+
+\subsection{Class Methods}
+\textbf{Public}
+\begin{itemize}
+\item 
+Default constructor to create a basic instance of the class.
+\begin{codeC}
+Boresight (void);
+\end{codeC}
+
+\item 
+Parameterized constructor to create a instance of the class with a custom 
+subscription name.
+\begin{codeC}
+explicit Boresight (const std::string & name);
+\end{codeC}
+
+\item 
+Initializes the model with two existing reference frames.
+\begin{codeC}
+void initialize( const RefFrame   & source_frame,
+                 const RefFrame   & target_frame)
+\end{codeC}
+
+\item 
+Initializes using a source body and a target frame. 
+The source reference frame is obtained by locating the vehicle point named \texttt{source\_name} on the source body. 
+If \texttt{source\_name} is empty, the body's composite frame is used.
+\begin{codeC}
+void initialize( const DynBody    & source_body,
+                 const RefFrame   & target_frame,
+                 std::string        source_name = "")
+\end{codeC}
+
+\item 
+Initializes the model using a source frame and a target body. 
+The target reference frame is obtained by locating the vehicle point named \texttt{target\_name} on the target body. 
+If \texttt{target\_name} is empty, the body's composite frame is used.  
+\begin{codeC}
+void initialize( const RefFrame   & source_frame,
+                 const DynBody    & target_body,
+                 std::string        target_name = "")
+\end{codeC}
+
+\item 
+Initializes the model using a source body and a target body. 
+The source and target reference frames are obtained by locating the respective vehicle point on the body. 
+If vehicle point name is empty, the body's composite frame is used.  
+\begin{codeC}
+void initialize( const DynBody    & source_body,
+                 const DynBody    & target_body,
+                 std::string        source_name = "",
+                 std::string        target_name = "")
+\end{codeC}
+
+\item 
+Updates the current relative position vector and the boresight angle.
+\begin{codeC}
+void update()
+\end{codeC}
+
+\item
+Given three \texttt{AxisIndex} enumerations,
+configures the \texttt{axis\_indices} member and
+checks that they are valid (contain $\pm 1$, $\pm 2$, and $\pm 3$).
+\begin{codeC}
+void assign_indices(AxisIndex axis_a,
+                    AxisIndex axis_b,
+                    AxisIndex axis_c)
+\end{codeC}
+
+\item
+Given an array of \texttt{AxisIndex} enumerations,
+configures the \texttt{axis\_indices} member and
+checks that they are valid (contain $\pm 1$, $\pm 2$, and $\pm 3$). The other 3 overloads
+of this function end up calling this one, whether directly or indirectly.
+\begin{codeC}
+void assign_indices(AxisIndex axis_indices[3])
+\end{codeC}
+
+\item     
+Accessor method for a pointer to the source frame.
+\begin{codeC}
+const RefFrame * get_source()
+\end{codeC}
+
+\item 
+Accessor method for a pointer to the target frame.
+\begin{codeC}
+const RefFrame * get_target()
+\end{codeC}
+\end{itemize}
+
+\textbf{Protected}
+\begin{itemize}
+\item     
+Method called as a consequence of a call to the SubscriptionBase::subscribe() method. 
+See SubscriptionBase for details. This method uses \texttt{const\_cast} to temporarily
+remove const-ness from the \texttt{source} and \texttt{target} pointers so that 
+\texttt{subscribe()} can be performed on the associated \texttt{RefFrame} objects.
+\begin{codeC}
+void activate() override
+\end{codeC}
+
+\item 
+Method called as a probable consequence of a call to the SubscriptionBase::unsubscribe() 
+method.  See SubscriptionBase for details. This method uses \texttt{const\_cast} to temporarily
+remove const-ness from the \texttt{source} and \texttt{target} pointers so that 
+\texttt{unsubscribe()} can be performed on the associated \texttt{RefFrame} objects.
+\begin{codeC}
+void deactivate() override
+\end{codeC}
+
+\item 
+Helper function used during initialization to retrieve the correct reference frame 
+from a \texttt{DynBody} and vehicle point name.
+\begin{codeC}
+const RefFrame * initialize_find_frame ( const DynBody &,
+                                         const std::string &)
+\end{codeC}
+
+\end{itemize}
+
+\section{Mathematical Formulation}
+\subsection{Mathematical Nomenclature}
+In this formulation, the following notation is used:
+\begin{itemize}
+\item Vectors and matrices are denoted in bold (e.g. $\mathbf{R}$ is a vector).
+\item Subscripts are used to provide additional descriptions (e.g. $\mathbf{R_{rel}}$ describes a relative position vector).
+\item Superscripts are used to provide the reference frame in which the vector is expressed (e.g. $\mathbf{R_{rel}^B}$
+      describes a relative position vector expressed in the B-frame).
+\item Vectors provided in their vector form use subscripts to provide the reference frame in which they are expressed
+      (e.g. $\begin{bmatrix} x \\ y \\ z \end{bmatrix}_B$).
+\end{itemize}
+Following this notation, the context for each expression is provided below (see Fig. \ref{fig:illustration} for an illustration):
+\begin{itemize}
+\item $\mathbf{R_{rel}^{source}}$ represents the position vector of the \textit{target-frame} relative
+        to the \textit{source-frame}, expressed in the source frame.
+\item $\mathbf{R_{target}^I}$ represents the position of the origin of the target frame, expressed in 
+        the inertial frame.
+\item $\mathbf{R_{source}^I}$ represents the position of the origin of the source frame, expressed in
+        the inertial frame.
+\item $\mathbf{T_{source/I}}$ represents the transformation matrix from the inertial frame to the
+        source frame.
+\item $\theta$ represents the sight angle -- the angle between the x-axis of the source frame and the 
+        position vector of the \textit{target-frame} relative to the \textit{source-frame}.
+        Note that user-defined axes are transformed such that the boresight axis becomes the x-axis prior
+        to this computation.
+\item $\phi$ represents the clock angle -- the angle between the y-axis of the source and the projection
+        of the position vector of the \textit{target-frame} relative to the \textit{source-frame} onto the
+        yz-plane. Note that user-defined axes are transformed such that the second and third axes become
+        the y-axis and z-axis, respectively, prior to this computation.
+\end{itemize}
+
+\input{geometry}
+
+\subsection{Boresight}
+The Boresight model calculates the relative position of a target frame with respect to a source
+frame, expressed in the source frame:
+\begin{equation}
+  \mathbf{R_{rel}^{source}} = \mathbf{T_{source/I}}(\mathbf{R_{target}^I} - \mathbf{R_{source}^I})
+\end{equation}
+
+The range between the source and target is straightforwardly:
+
+\begin{equation}
+\rho_{rel} = \sqrt{x^2 + y^2 + z^2}
+\label{eq:range}
+\end{equation}
+
+where $\mathbf{R_{rel}^{source}} = \begin{bmatrix} x \\ y \\ z \end{bmatrix}_{source}$.
+
+The sight angle between the source x-axis and the vector connecting the
+source and target origins can be computed as:
+\begin{equation}
+\theta = \tan^{-1}\left( \frac{\sqrt{y^2 + z^2}}{x} \right) = \sin^{-1}\left( \frac{\sqrt{y^2 + z^2}}{\rho_{rel}} \right) = \cos^{-1}\left( \frac{x}{\rho_{rel}} \right)
+\label{eq:sight_angle}
+\end{equation}
+
+where $\theta$ is the sight angle.
+
+The clock angle between the source y-axis and the projection of the vector connecting the source and target origins onto the yz-plane can be computed as:
+\begin{equation}
+\phi = \tan^{-1}\left( \frac{z}{y} \right) = \sin^{-1}\left( \frac{z}{\sqrt{y^2 + z^2}} \right) = \cos^{-1}\left( \frac{y}{\sqrt{y^2 + z^2}} \right)
+\label{eq:clock_angle}
+\end{equation}
+
+where $\phi$ is the clock angle. The implementation of \texttt{atan2} will define output values when either $y = 0$ or $z = 0$.
+
+To compute the rates of change:
+
+\begin{equation}
+\dot{\rho}_{rel} = \frac{x\dot{x} + y\dot{y} + z\dot{z}}{\sqrt{x^2 + y^2 + z^2}}
+\label{eq:range_rate_cartesian}
+\end{equation}
+
+Or, equivalently,
+
+\begin{equation}
+\dot{\rho}_{rel} = \mathbf{V_{rel}^{source}} \cdot \mathbf{u_{rel,\rho}^{source}}
+\label{eq:range_rate}
+\end{equation}
+
+where $\mathbf{V_{rel}^{source}} \equiv \frac{d}{dt}\mathbf{R_{rel}^{source}}$ is the relative velocity vector of the target frame origin 
+with respect to the source frame origin, and 
+$\mathbf{u_{rel,\rho}^{source}} \equiv \frac{\mathbf{R_{rel}^{source}}}{||\mathbf{R_{rel}^{source}}||}$ 
+is the unit vector pointing from the source frame origin to the target frame origin. Similarly,
+
+\begin{equation}
+\dot{\theta} = \mathbf{V_{rel}^{source}} \cdot \mathbf{u_{rel,\theta}^{source}} \rho_{rel}^{-1}
+\label{eq:sight_angle_rate}
+\end{equation}
+
+\begin{equation}
+\dot{\phi} = \mathbf{V_{rel}^{source}} \cdot \mathbf{u_{rel,\phi}^{source}} \rho_{rel}^{-1}
+\label{eq:clock_angle_rate}
+\end{equation}
+
+where $\mathbf{u_{rel,\theta}^{source}}$ is the unit vector in the direction of increasing $\theta$, and 
+$\mathbf{u_{rel,\phi}^{source}}$ is the unit vector in the direction of increasing $\phi$.
+Note that without the $\rho_{rel}^{-1}$ term, these values of $\dot{\theta}$ and 
+$\dot{\phi}$ would be in units of \unit{\metre\per\second},
+so we must divide them by $\rho_{rel}$ to convert to \unit{\radian\per\second}.
+
+\begin{equation}
+\mathbf{u_{rel,\theta}^{source}} = 
+\begin{bmatrix}
+        -\sin{\theta} \\
+        \cos{\phi}\cos{\theta} \\
+        \sin{\phi}\cos{\theta}
+\end{bmatrix} =
+\begin{bmatrix}
+        -\frac{\rho_{yz}}{\rho_{rel}} \\
+        \frac{y}{\rho_{yz}} \frac{x}{\rho_{rel}} \\
+        \frac{z}{\rho_{yz}} \frac{x}{\rho_{rel}}
+\end{bmatrix}
+\label{eq:theta_unit_vector}
+\end{equation}
+
+\begin{equation}
+\mathbf{u_{rel,\phi}^{source}} = 
+\begin{bmatrix}
+        0 \\
+        -\sin{\phi} \\
+        \cos{\phi}
+\end{bmatrix} =
+\begin{bmatrix}
+        0 \\
+        \frac{-z}{\rho_{yz}} \\
+        \frac{y}{\rho_{yz}}
+\end{bmatrix}
+\label{eq:phi_unit_vector}
+\end{equation}
+
+where $x$, $y$, $z$, and their time derivatives are always that of the target frame origin relative to the source frame, and
+where $\rho_{yz} \equiv \sqrt{y^2 + z^2}$.
+
+\chapter {User's Guide}
+\section{Instantiation}
+Header file, with path root of \path{CML_HOME/models}:
+\begin{codeC}
+##include "dynamics/state_descriptors/boresight/include/boresight.hh"
+\end{codeC}
+Create an instance of the Boresight:
+\begin{codeC}
+Boresight boresight;
+\end{codeC}
+
+\section{Construction}
+There are two constructors you can use for this model. The default constructor takes no references.
+\begin{codeC}
+boresight();
+\end{codeC}
+
+The custom constructor takes a reference to a string name that should be used for the \texttt{subscribe\_name} in SubscriptionBase.
+\begin{codeC}
+boresight("Example Name");
+\end{codeC}
+
+\section{Execution}
+There are four methods to schedule for execution, to handle the model initialization, activation, and model updates:
+\begin{codeC}
+("initialization") boresight.initialize(...);
+("initialization") boresight.assign_indices(...)
+("initialization") boresight.subscribe();
+(DYNAMICS, "scheduled") boresight.update();
+\end{codeC}
+The \texttt{boresight.assign\_indices(...)} method
+is overloaded to support either 3-element arrays or
+3 positional parameters of enumeration values.
+It may be called at any time in the
+\texttt{"initialization"} stage. The variants are:
+\begin{enumerate}
+\item
+\begin{codeC}
+void assign_indices(AxisIndex axis_a,
+                    AxisIndex axis_b,
+                    AxisIndex axis_c)
+\end{codeC}
+
+\item
+\begin{codeC}
+void assign_indices(AxisIndex axis_indices[3])
+\end{codeC}
+\end{enumerate}
+The \texttt{boresight.initialize(...)} method is overloaded to support different combinations of \texttt{RefFrame} and \texttt{DynBody}. Four variants are available:
+\begin{enumerate}
+\item 
+\begin{codeC}
+void initialize(RefFrame \& source\_frame, 
+                RefFrame \& target\_frame);
+\end{codeC}
+
+\item 
+\begin{codeC}
+void initialize(const DynBody \& source\_body, 
+                RefFrame \& target\_frame, 
+                const std::string source\_name = "");
+\end{codeC}
+
+\item 
+\begin{codeC}
+void initialize(RefFrame \& source\_frame, 
+                const DynBody \& target\_body, 
+                const std::string target\_name = "");
+\end{codeC}
+
+\item 
+\begin{codeC}
+void initialize(const DynBody \& source\_body, 
+                const DynBody \& target\_body, 
+                const std::string source\_name = "", 
+                const std::string target\_name = "");
+\end{codeC}
+
+\end{enumerate}
+If a \texttt{RefFrame} is not provided for the source and/or target, then a \texttt{DynBody} must be provided with a known vehicle point name as the string.
+An empty string will be interpreted to mean the composite body.
+
+\section{Configuration}
+The model is disabled by default. To activate it, call the \texttt{subscribe()} method on an instance within an inherited \texttt{Trick::SimObject} like:
+\begin{codePython}
+vehicle.boresight.subscribe()
+\end{codePython}
+
+\chapter{Verification and Validation}
+The Boresight model was unit-tested across a series of validation scenarios to ensure correct handling of initialization, \
+subscription, relative positioning, and sight-angle computation. A total of 71 test runs were developed to cover all code paths, \
+including edge cases for computations and initialization, resulting in the code coverage as shown in Figure \ref{fig:code_coverage}.
+\section{Code Coverage}
+\begin{figure}[h]
+    \centering
+%     \includegraphics[width=1\textwidth]{Figs/code_coverage.png}
+    \caption{Code Coverage}
+    \label{fig:code_coverage}
+\end{figure}
+
+\subsection{Exceptions}
+TODO: UPDATE
+
+This code coverage does not include the five lines that check whether the model is enabled or active in the \texttt{SubscriptionBase}, \
+as including these lines wouldn't add much validation to the model and would require modifying the base class attributes.
+
+\begin{figure}[H]
+    \centering
+%     \includegraphics[width=0.5\textwidth]{Figs/excep2.png}
+%     \includegraphics[width=0.5\textwidth]{Figs/excep1.png}
+    \caption{TODO: UPDATE Exceptions}
+    \label{fig:exceptions}
+\end{figure}
+
+\section{SIM\_verif}
+
+\subsection{Unit Test Descriptions}
+\begin{longtable}{|c|p{8cm}|}
+\caption{Run Descriptions}
+\label{tab:run_group_descriptions} \\
+\hline
+\textbf{Run Group Name}         & \textbf{Description}                                \\ \hline
+RUN\_init\_with\_frames         & Boresight is initialized with 2 \texttt{RefFrame}s  \\ \hline
+RUN\_init\_with\_source\_point  & Boresight is initialized with a \texttt{RefFrame} for the target and a \texttt{DynBody} and point name for the source \\ \hline
+RUN\_init\_with\_target\_point  & Boresight is initialized with a \texttt{DynBody} and point name for the target and a \texttt{RefFrame} for the source \\ \hline
+RUN\_init\_with\_empty\_point   & Boresight is initialized with a \texttt{RefFrame} for the target and a \texttt{DynBody} and an empty point name for the source \\ \hline
+RUN\_init\_with\_points         & Boresight is initialized with 2 \texttt{DynBody}s and 2 point names \\ \hline
+RUN\_axis\_aligned              & Target is aligned along source axis                 \\ \hline
+RUN\_tgt\_velocity              & Target is placed at $(2, 3, \sqrt{3})$ and given a velocity of \qty{1}{\metre\per\second} in the direction of one axis \\ \hline
+RUN\_axis\_indices              & Target is placed at $(2, 3, \sqrt{3})$, and each valid permutation of axis\_indices is given \\ \hline
+RUN\_same\_position             & Target is placed at the same position as the source and given a velocity of \qty{1}{\metre\per\second} in the direction of one axis \\ \hline
+\end{longtable}
+
+The unit tests includes 12 edge tests, 5 initialization tests with valid frame-point combinations, and 2 negative tests for invalid setup.
+The validation focuses on checking correct calculation of the relative range, sight angle, clock angle, and their rates of change, along with the correct initialization option,
+based on varying source and target frame orientations. Table \ref{tab:run_group_descriptions} summarizes each run and its configuration.
+
+Test results confirm:
+\begin{itemize}
+    \item Correct behavior for orthogonal and aligned positions.
+    \item Stability when source and target frames coincide.
+    \item Proper initialization, defaulting, and fatal error handling for different initialization options.
+\end{itemize}
+
+\subsection{Initialization and Error Verification}
+The Boresight model has four options to be initialized with, each of which has a run that tests it by setting the appropriate init\_option in the SIM\_verif S\_define. \
+These runs log the init\_option to show which of the four options the model is initializing with. Beyond the verification of that init\_option, fake positions with \
+higher-order magnitude numbers are included in the runs for either the body state or the state of the mass point on the body to confirm the model is not using those \
+fake positions and is instead using the proper one. The following table shows the initialization outputs and the relative position outputs to provide additional \
+verification that the proper positions are being used, which indicates that the reference frames the model is using were properly initialized based on either the \
+composite body position or the position of the mass point.
+
+\begin{table}[H]
+\centering
+\caption{Initialization Results}
+\label{tab:initialization}
+\begin{tabular}{|c|c|c|c|c|}
+\hline
+\multirow{2}{*}{\textbf{Run Name}} & \multicolumn{2}{|c|}{\textbf{Resulting}} & \multicolumn{2}{|c|}{\textbf{Expected}} \\ \cline{2-5}
+                                   & init\_option & Relative Position & init\_option & Relative Position \\ \hline
+\makecell{RUN\_init\_with\\\_frames}        & 0 & 1, 2, 3 & 0 & [1,2,3] \\ \hline
+\makecell{RUN\_init\_with\\\_source\_point} & 1 & 1, -2, -3 & 1 & [1,-2,-3] \\ \hline
+\makecell{RUN\_init\_with\\\_target\_point} & 2 & -1, -2, 3 & 2 & [-1,-2,3] \\ \hline
+\makecell{RUN\_init\_with\\\_empty\_point}  & 3 & 2, 2, 2 & 3 & [2,2,2] \\ \hline
+\makecell{RUN\_init\_with\\\_points}        & 4 & 1, -2, 3 & 4 & [1,-2,3] \\ \hline
+\end{tabular}
+\end{table}
+
+As apart of this initialization, there's a possibility that the specified vehicle point to locate the \textit{target-} or \textit{source-frames} from could not exist.
+Run FAIL\_init\_with\_bad\_point tests this case by initializing with a different vehicle point name, and as expected the model throws a CML failure message
+terminating the run. Similarly, FAIL\_invalid\_initialize throws a TypeError because there is no valid point to index.
+
+\subsection{Geometric Verification}
+The following table shows sight angle outputs for key runs. Values are validated against analytical expectations calculated from Equations \ref{eq:range}, \ref{eq:sight_angle}, \ref{eq:clock_angle}, \ref{eq:range_rate}, \ref{eq:sight_angle_rate}, and \ref{eq:clock_angle_rate}.
+
+\begin{longtable}{|S[table-format=2]S[table-format=2]S[table-format=2]|S[table-format=1]SS|S[table-format=1]S[table-format=1]S[table-format=1]|}
+\caption{\texttt{RUN\_axis\_aligned} results}
+\label{tab:RUN_axis_aligned} \\
+\hline
+\multicolumn{3}{|c|}{\textbf{Input}} &
+\multicolumn{3}{|c|}{\textbf{Resulting}} &
+\multicolumn{3}{|c|}{\textbf{Analytic}} \\
+$x$     & $y$   & $z$   & $\rho$        & $\phi$                & $\theta$              & $\rho$        & $\phi$        & $\theta$ \\
+\hline
+1       & 0     & 0     & 1             &                  0    &                 0     & {$1        $} & {$0        $} & {$0$} \\ \hline
+-1      & 0     & 0     & 1             &                  0    & 3.141592653589793     & {$1        $} & {$0        $} & {$\pi$} \\ \hline
+0       & 1     & 0     & 1             &                  0    & 1.570796326794897     & {$1        $} & {$0        $} & {$\pi/2$} \\ \hline
+0       & -1    & 0     & 1             &  3.141592653589793    & 1.570796326794897     & {$1        $} & {$\pi      $} & {$\pi/2$} \\ \hline
+0       & 0     & 1     & 1             &  1.570796326794897    & 1.570796326794897     & {$1        $} & {$\pi/2    $} & {$\pi/2$} \\ \hline
+0       & 0     & -1    & 1             & -1.570796326794897    & 1.570796326794897     & {$1        $} & {$-\pi/2   $} & {$\pi/2$} \\ \hline
+\end{longtable}
+
+\begin{longtable}{|S[table-format=2]S[table-format=2]S[table-format=2]|SSS|S[table-format=1]S[table-format=1]S[table-format=1]|}
+\caption{\texttt{RUN\_tgt\_velocity} results. All have input $(x, y, z) = (2, 3, \sqrt{3})$ and output $(\rho, \phi, \theta) = (4, 0.5235987755982988, 1.047197551196598)$}
+\label{tab:RUN_tgt_velocity} \\
+\hline
+\multicolumn{3}{|c|}{\textbf{Input}} &
+\multicolumn{3}{|c|}{\textbf{Resulting}} &
+\multicolumn{3}{|c|}{\textbf{Analytic}} \\
+$\dot{x}$       & $\dot{y}$     & $\dot{z}$     & $\dot{\rho}$          & $\dot{\phi}$          & $\dot{\theta}$        & $\dot{\rho}$          & $\dot{\phi}$          & $\dot{\theta}$        \\ \hline
+\hline
+1               & 0             & 0             &                 0.5   &                   0   & -0.2165063509461096   & {$1/2        $}       & {$0          $}       & {$-\sqrt{3}/8$ }       \\ \hline
+-1              & 0             & 0             &                -0.5   &                   0   &  0.2165063509461096   & {$-1/2       $}       & {$0          $}       & {$\sqrt{3}/8$}       \\ \hline
+0               & 1             & 0             &                0.75   &              -0.125   &  0.1082531754730548   & {$3/4        $}       & {$-1/8       $}       & {$\sqrt{3}/16$ }       \\ \hline
+0               & -1            & 0             &               -0.75   &               0.125   & -0.1082531754730548   & {$-3/4       $}       & {$1/8        $}       & {$-\sqrt{3}/16$}       \\ \hline
+0               & 0             & 1             &  0.4330127018922193   &  0.2165063509461097   &              0.0625   & {$\sqrt{3}/4 $}       & {$\sqrt{3}/8 $}       & {$1/16$        }       \\ \hline
+0               & 0             & -1            & -0.4330127018922193   & -0.2165063509461097   &             -0.0625   & {$-\sqrt{3}/4$}       & {$-\sqrt{3}/8$}       & {$-1/16$       }       \\ \hline
+\end{longtable}
+
+\begin{longtable}{|S[table-format=2]S[table-format=2]S[table-format=2]|S[table-format=1]SS|S[table-format=1,table-text-alignment=left]S[table-format=1,table-text-alignment=left]S[table-format=1,table-text-alignment=left]|}
+\caption{\texttt{RUN\_axis\_indices} results. All have input $(x, y, z) = (2, 3, \sqrt{3})$}
+\label{tab:RUN_axis_indices} \\
+\hline
+\multicolumn{3}{|c|}{\textbf{Input}} & \multicolumn{3}{|c|}{\textbf{Resulting}} & \multicolumn{3}{|c|}{\textbf{Analytic}} \\
+\multicolumn{3}{|c|}{Axes}      & $\rho$        & $\phi$                & $\theta$              & $\rho$        & $\phi$                                & $\theta$ \\
+\hline
+1       & 2     & 3             & 4             &  0.5235987755982988   &  1.047197551196598    & 4             & {$\arctan{(\sqrt{3}/3)}      $}       & {$\arctan{(\sqrt{3})}$} \\ \hline
+1       & 2     & -3            & 4             & -0.5235987755982988   &  1.047197551196598    & 4             & {$\arctan{(-\sqrt{3}/3)}     $}       & {$\arctan{(\sqrt{3})}$} \\ \hline
+1       & -2    & 3             & 4             &   2.617993877991494   &  1.047197551196598    & 4             & {$\arctan{(-\sqrt{3}/3)}+\pi $}       & {$\arctan{(\sqrt{3})}$} \\ \hline
+1       & -2    & -3            & 4             &  -2.617993877991494   &  1.047197551196598    & 4             & {$\arctan{(\sqrt{3}/3)}-\pi  $}       & {$\arctan{(\sqrt{3})}$} \\ \hline
+-1      & 2     & 3             & 4             &  0.5235987755982988   &  2.094395102393196    & 4             & {$\arctan{(\sqrt{3}/3)}      $}       & {$\arctan{(-\sqrt{3})}+\pi$} \\ \hline
+-1      & 2     & -3            & 4             & -0.5235987755982988   &  2.094395102393196    & 4             & {$\arctan{(-\sqrt{3}/3)}     $}       & {$\arctan{(-\sqrt{3})}+\pi$} \\ \hline
+-1      & -2    & 3             & 4             &   2.617993877991494   &  2.094395102393196    & 4             & {$\arctan{(-\sqrt{3}/3)}+\pi $}       & {$\arctan{(-\sqrt{3})}+\pi$} \\ \hline
+-1      & -2    & -3            & 4             &  -2.617993877991494   &  2.094395102393196    & 4             & {$\arctan{(\sqrt{3}/3)}-\pi  $}       & {$\arctan{(-\sqrt{3})}+\pi$} \\ \hline
+2       & 3     & 1             & 4             &   0.857071947850131   & 0.7227342478134157    & 4             & {$\arctan{(2\sqrt{3}/3)}     $}       & {$\arctan{(\sqrt{7}/3)}$} \\ \hline
+2       & 3     & -1            & 4             &  -0.857071947850131   & 0.7227342478134157    & 4             & {$\arctan{(-2\sqrt{3}/3)}    $}       & {$\arctan{(\sqrt{7}/3)}$} \\ \hline
+2       & -3    & 1             & 4             &   2.284520705739662   & 0.7227342478134157    & 4             & {$\arctan{(-2\sqrt{3}/3)}+\pi$}       & {$\arctan{(\sqrt{7}/3)}$} \\ \hline
+2       & -3    & -1            & 4             &  -2.284520705739662   & 0.7227342478134157    & 4             & {$\arctan{(2\sqrt{3}/3)}-\pi $}       & {$\arctan{(\sqrt{7}/3)}$} \\ \hline
+-2      & 3     & 1             & 4             &   0.857071947850131   &  2.418858405776378    & 4             & {$\arctan{(2\sqrt{3}/3)}     $}       & {$\arctan{(-\sqrt{7}/3)}+\pi$} \\ \hline
+-2      & 3     & -1            & 4             &  -0.857071947850131   &  2.418858405776378    & 4             & {$\arctan{(-2\sqrt{3}/3)}    $}       & {$\arctan{(-\sqrt{7}/3)}+\pi$} \\ \hline
+-2      & -3    & 1             & 4             &   2.284520705739662   &  2.418858405776378    & 4             & {$\arctan{(-2\sqrt{3}/3)}+\pi$}       & {$\arctan{(-\sqrt{7}/3)}+\pi$} \\ \hline
+-2      & -3    & -1            & 4             &  -2.284520705739662   &  2.418858405776378    & 4             & {$\arctan{(2\sqrt{3}/3)}-\pi $}       & {$\arctan{(-\sqrt{7}/3)}+\pi$} \\ \hline
+3       & 1     & 2             & 4             &  0.9827937232473291   &  1.122963929865964    & 4             & {$\arctan{(3/2)}             $}       & {$\arctan{(\sqrt{13/3})}$} \\ \hline
+3       & 1     & -2            & 4             & -0.9827937232473291   &  1.122963929865964    & 4             & {$\arctan{(-3/2)}            $}       & {$\arctan{(\sqrt{13/3})}$} \\ \hline
+3       & -1    & 2             & 4             &   2.158798930342464   &  1.122963929865964    & 4             & {$\arctan{(-3/2)}+\pi        $}       & {$\arctan{(\sqrt{13/3})}$} \\ \hline
+3       & -1    & -2            & 4             &  -2.158798930342464   &  1.122963929865964    & 4             & {$\arctan{(3/2)}-\pi         $}       & {$\arctan{(\sqrt{13/3})}$} \\ \hline
+-3      & 1     & 2             & 4             &  0.9827937232473291   &  2.018628723723829    & 4             & {$\arctan{(3/2)}             $}       & {$\arctan{(-\sqrt{13/3})}+\pi$} \\ \hline
+-3      & 1     & -2            & 4             & -0.9827937232473291   &  2.018628723723829    & 4             & {$\arctan{(-3/2)}            $}       & {$\arctan{(-\sqrt{13/3})}+\pi$} \\ \hline
+-3      & -1    & 2             & 4             &   2.158798930342464   &  2.018628723723829    & 4             & {$\arctan{(-3/2)}+\pi        $}       & {$\arctan{(-\sqrt{13/3})}+\pi$} \\ \hline
+-3      & -1    & -2            & 4             &  -2.158798930342464   &  2.018628723723829    & 4             & {$\arctan{(3/2)}-\pi         $}       & {$\arctan{(-\sqrt{13/3})}+\pi$} \\ \hline
+1       & 3     & 2             & 4             &   1.047197551196598   &  1.047197551196598    & 4             & {$\arctan{(\sqrt{3})}        $}       & {$\arctan{(\sqrt{3})}$} \\ \hline
+1       & 3     & -2            & 4             &  -1.047197551196598   &  1.047197551196598    & 4             & {$\arctan{(-\sqrt{3})}       $}       & {$\arctan{(\sqrt{3})}$} \\ \hline
+1       & -3    & 2             & 4             &   2.094395102393195   &  1.047197551196598    & 4             & {$\arctan{(-\sqrt{3})}+\pi   $}       & {$\arctan{(\sqrt{3})}$} \\ \hline
+1       & -3    & -2            & 4             &  -2.094395102393195   &  1.047197551196598    & 4             & {$\arctan{(\sqrt{3})}-\pi    $}       & {$\arctan{(\sqrt{3})}$} \\ \hline
+-1      & 3     & 2             & 4             &   1.047197551196598   &  2.094395102393196    & 4             & {$\arctan{(\sqrt{3})}        $}       & {$\arctan{(-\sqrt{3})}+\pi$} \\ \hline
+-1      & 3     & -2            & 4             &  -1.047197551196598   &  2.094395102393196    & 4             & {$\arctan{(-\sqrt{3})}       $}       & {$\arctan{(-\sqrt{3})}+\pi$} \\ \hline
+-1      & -3    & 2             & 4             &   2.094395102393195   &  2.094395102393196    & 4             & {$\arctan{(-\sqrt{3})}+\pi   $}       & {$\arctan{(-\sqrt{3})}+\pi$} \\ \hline
+-1      & -3    & -2            & 4             &  -2.094395102393195   &  2.094395102393196    & 4             & {$\arctan{(\sqrt{3})}-\pi    $}       & {$\arctan{(-\sqrt{3})}+\pi$} \\ \hline
+2       & 1     & 3             & 4             &  0.7137243789447656   & 0.7227342478134157    & 4             & {$\arctan{(\sqrt{3}/2)}      $}       & {$\arctan{(\sqrt{7}/3)}$} \\ \hline
+2       & 1     & -3            & 4             & -0.7137243789447656   & 0.7227342478134157    & 4             & {$\arctan{(-\sqrt{3}/2)}     $}       & {$\arctan{(\sqrt{7}/3)}$} \\ \hline
+2       & -1    & 3             & 4             &   2.427868274645028   & 0.7227342478134157    & 4             & {$\arctan{(-\sqrt{3}/2)}+\pi $}       & {$\arctan{(\sqrt{7}/3)}$} \\ \hline
+2       & -1    & -3            & 4             &  -2.427868274645028   & 0.7227342478134157    & 4             & {$\arctan{(\sqrt{3}/2)}-\pi  $}       & {$\arctan{(\sqrt{7}/3)}$} \\ \hline
+-2      & 1     & 3             & 4             &  0.7137243789447656   &  2.418858405776378    & 4             & {$\arctan{(\sqrt{3}/2)}      $}       & {$\arctan{(-\sqrt{7}/3)}+\pi$} \\ \hline
+-2      & 1     & -3            & 4             & -0.7137243789447656   &  2.418858405776378    & 4             & {$\arctan{(-\sqrt{3}/2)}     $}       & {$\arctan{(-\sqrt{7}/3)}+\pi$} \\ \hline
+-2      & -1    & 3             & 4             &   2.427868274645028   &  2.418858405776378    & 4             & {$\arctan{(-\sqrt{3}/2)}+\pi $}       & {$\arctan{(-\sqrt{7}/3)}+\pi$} \\ \hline
+-2      & -1    & -3            & 4             &  -2.427868274645028   &  2.418858405776378    & 4             & {$\arctan{(\sqrt{3}/2)}-\pi  $}       & {$\arctan{(-\sqrt{7}/3)}+\pi$} \\ \hline
+3       & 2     & 1             & 4             &  0.5880026035475675   &  1.122963929865964    & 4             & {$\arctan{(2/3)}             $}       & {$\arctan{(\sqrt{13/3})}$} \\ \hline
+3       & 2     & -1            & 4             & -0.5880026035475675   &  1.122963929865964    & 4             & {$\arctan{(-2/3)}            $}       & {$\arctan{(\sqrt{13/3})}$} \\ \hline
+3       & -2    & 1             & 4             &   2.553590050042226   &  1.122963929865964    & 4             & {$\arctan{(-2/3)}+\pi        $}       & {$\arctan{(\sqrt{13/3})}$} \\ \hline
+3       & -2    & -1            & 4             &  -2.553590050042226   &  1.122963929865964    & 4             & {$\arctan{(2/3)}-\pi         $}       & {$\arctan{(\sqrt{13/3})}$} \\ \hline
+-3      & 2     & 1             & 4             &  0.5880026035475675   &  2.018628723723829    & 4             & {$\arctan{(2/3)}             $}       & {$\arctan{(-\sqrt{13/3})}+\pi$} \\ \hline
+-3      & 2     & -1            & 4             & -0.5880026035475675   &  2.018628723723829    & 4             & {$\arctan{(-2/3)}            $}       & {$\arctan{(-\sqrt{13/3})}+\pi$} \\ \hline
+-3      & -2    & 1             & 4             &   2.553590050042226   &  2.018628723723829    & 4             & {$\arctan{(-2/3)}+\pi        $}       & {$\arctan{(-\sqrt{13/3})}+\pi$} \\ \hline
+-3      & -2    & -1            & 4             &  -2.553590050042226   &  2.018628723723829    & 4             & {$\arctan{(2/3)}-\pi         $}       & {$\arctan{(-\sqrt{13/3})}+\pi$} \\ \hline
+\end{longtable}
+
+\begin{longtable}{|S[table-format=2]S[table-format=2]S[table-format=2]|S[table-format=2]S[table-format=2]S[table-format=2]|S[table-format=2]S[table-format=2]S[table-format=2]|}
+\caption{\texttt{RUN\_same\_position} results. All have input $(x, y, z) = (0, 0, 0)$ and output $(\rho, \phi, \theta) = (0, 0, 0)$. Note that ``infinite'' values are to be set to 0.}
+\label{tab:RUN_same_position} \\
+\hline
+\multicolumn{3}{|c|}{\textbf{Input}} &
+\multicolumn{3}{|c|}{\textbf{Resulting}} &
+\multicolumn{3}{|c|}{\textbf{Analytic}} \\
+$\dot{x}$       & $\dot{y}$     & $\dot{z}$     & $\dot{\rho}$  & $\dot{\phi}$  & $\dot{\theta}$        & $\dot{\rho}$  & $\dot{\phi}$  & $\dot{\theta}$        \\ \hline
+\hline
+1               & 0             & 0             & 1             &  0            &  0                    & 1             & 0             & 0                     \\ \hline
+-1              & 0             & 0             & -1            &  0            &  0                    & -1            & 0             & 0                     \\ \hline
+0               & 1             & 0             & 0             &  0            &  0                    & 0             & 0             & {$\infty$}            \\ \hline
+0               & -1            & 0             & 0             &  0            & -0                    & 0             & 0             & {$-\infty$}           \\ \hline
+0               & 0             & 1             & 0             &  0            &  0                    & 0             & {$\infty$}    & 0                     \\ \hline
+0               & 0             & -1            & 0             & -0            &  0                    & 0             & {$-\infty$}   & 0                     \\ \hline
+\end{longtable}
+
+
+\end{document}
