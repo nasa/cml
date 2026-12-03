@@ -13,10 +13,7 @@ Programmers:
 /******************************************************************************
 ScalarFirstDerivative Constructor
 ******************************************************************************/
-ScalarFirstDerivative::ScalarFirstDerivative()
-{
-    = default
-}
+ScalarFirstDerivative::ScalarFirstDerivative() = default
 
 /******************************************************************************
 ScalarFirstDerivative::compute
@@ -87,10 +84,7 @@ bool Matrix3x3FirstDerivative::compute(
 /******************************************************************************
 ScalarSecondDerivative Constructor
 ******************************************************************************/
-ScalarSecondDerivative::ScalarSecondDerivative()
-{
-    = default
-}
+ScalarSecondDerivative::ScalarSecondDerivative() = default
 
 /******************************************************************************
 ScalarSecondDerivative::compute
