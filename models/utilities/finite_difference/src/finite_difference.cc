@@ -14,12 +14,6 @@ Programmers:
 ScalarFirstDerivative Constructor
 ******************************************************************************/
 ScalarFirstDerivative::ScalarFirstDerivative()
-    :
-    pass_count(0),
-    value_im1(0.0),
-    time_im1(0.0),
-    value_im2(0.0),
-    time_im2(0.0)
 {
 }
 
@@ -93,14 +87,6 @@ bool Matrix3x3FirstDerivative::compute(
 ScalarSecondDerivative Constructor
 ******************************************************************************/
 ScalarSecondDerivative::ScalarSecondDerivative()
-    :
-    pass_count(0),
-    value_im1(0.0),
-    time_im1(0.0),
-    value_im2(0.0),
-    time_im2(0.0),
-    value_im3(0.0),
-    time_im3(0.0)
 {
 }
 
