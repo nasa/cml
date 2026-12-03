@@ -15,7 +15,7 @@ ScalarFirstDerivative Constructor
 ******************************************************************************/
 ScalarFirstDerivative::ScalarFirstDerivative()
 {
-    = default;
+    = default
 }
 
 /******************************************************************************
@@ -89,7 +89,7 @@ ScalarSecondDerivative Constructor
 ******************************************************************************/
 ScalarSecondDerivative::ScalarSecondDerivative()
 {
-    = default;
+    = default
 }
 
 /******************************************************************************
