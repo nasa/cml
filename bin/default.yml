@@ -96,8 +96,8 @@ SIM_analytical_comparison_finite_difference:
         vs. models/utilities/finite_difference/verif/SIM_analytical_comparison/verif_data/vector/RUN_Vector_D/log_matrix_data.csv
 SIM_math_utils_comparison_finite_difference:
   model_dir: models/utilities/finite_difference
-  path: models/utilities/finite_difference/verif/SIM_analytical_comparison
-  vuild_args: CML_OFFLINE_BUILD=1
+  path: models/utilities/finite_difference/verif/SIM_math_utils_comparison
+  build_args: CML_OFFLINE_BUILD=1
   runs:
     RUN_not_nice_poly/input.py:
       compare:
