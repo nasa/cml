@@ -57,43 +57,43 @@ SIM_analytical_comparison_finite_difference:
 
     scalar/Run_Function_A/input.py:
       compare:
-      - models/utilities/finite_difference/verif/SIM_analytical_comparison/scalar/RUN_Function_A/log_matrix_data.csv
-        vs. models/utilities/finite_difference/verif/SIM_analytical_comparison/verif_data/scalar/RUN_Function_A/log_matrix_data.csv
+      - models/utilities/finite_difference/verif/SIM_analytical_comparison/scalar/RUN_Function_A/log_scalar_data.csv
+        vs. models/utilities/finite_difference/verif/SIM_analytical_comparison/verif_data/scalar/RUN_Function_A/log_scalar_data.csv
 
     scalar/Run_Function_B/input.py:
       compare:
-      - models/utilities/finite_difference/verif/SIM_analytical_comparison/scalar/RUN_Function_B/log_matrix_data.csv
-        vs. models/utilities/finite_difference/verif/SIM_analytical_comparison/verif_data/scalar/RUN_Function_B/log_matrix_data.csv
+      - models/utilities/finite_difference/verif/SIM_analytical_comparison/scalar/RUN_Function_B/log_scalar_data.csv
+        vs. models/utilities/finite_difference/verif/SIM_analytical_comparison/verif_data/scalar/RUN_Function_B/log_scalar_data.csv
 
     scalar/Run_Function_C/input.py:
       compare:
-      - models/utilities/finite_difference/verif/SIM_analytical_comparison/scalar/RUN_Function_C/log_matrix_data.csv
-        vs. models/utilities/finite_difference/verif/SIM_analytical_comparison/verif_data/scalar/RUN_Function_C/log_matrix_data.csv
+      - models/utilities/finite_difference/verif/SIM_analytical_comparison/scalar/RUN_Function_C/log_scalar_data.csv
+        vs. models/utilities/finite_difference/verif/SIM_analytical_comparison/verif_data/scalar/RUN_Function_C/log_scalar_data.csv
 
     scalar/Run_Function_D/input.py:
       compare:
-      - models/utilities/finite_difference/verif/SIM_analytical_comparison/scalar/RUN_Function_D/log_matrix_data.csv
-        vs. models/utilities/finite_difference/verif/SIM_analytical_comparison/verif_data/scalar/RUN_Function_D/log_matrix_data.csv
+      - models/utilities/finite_difference/verif/SIM_analytical_comparison/scalar/RUN_Function_D/log_scalar_data.csv
+        vs. models/utilities/finite_difference/verif/SIM_analytical_comparison/verif_data/scalar/RUN_Function_D/log_scalar_data.csv
 
     vector/Run_Vector_A/input.py:
       compare:
-      - models/utilities/finite_difference/verif/SIM_analytical_comparison/vector/RUN_Vector_A/log_matrix_data.csv
-        vs. models/utilities/finite_difference/verif/SIM_analytical_comparison/verif_data/vector/RUN_Vector_A/log_matrix_data.csv
+      - models/utilities/finite_difference/verif/SIM_analytical_comparison/vector/RUN_Vector_A/log_vector_data.csv
+        vs. models/utilities/finite_difference/verif/SIM_analytical_comparison/verif_data/vector/RUN_Vector_A/log_vector_data.csv
 
     vector/Run_Vector_B/input.py:
       compare:
-      - models/utilities/finite_difference/verif/SIM_analytical_comparison/vector/RUN_Vector_B/log_matrix_data.csv
-        vs. models/utilities/finite_difference/verif/SIM_analytical_comparison/verif_data/vector/RUN_Vector_B/log_matrix_data.csv
+      - models/utilities/finite_difference/verif/SIM_analytical_comparison/vector/RUN_Vector_B/log_vector_data.csv
+        vs. models/utilities/finite_difference/verif/SIM_analytical_comparison/verif_data/vector/RUN_Vector_B/log_vector_data.csv
 
     vector/Run_Vector_C/input.py:
       compare:
-      - models/utilities/finite_difference/verif/SIM_analytical_comparison/vector/RUN_Vector_C/log_matrix_data.csv
-        vs. models/utilities/finite_difference/verif/SIM_analytical_comparison/verif_data/vector/RUN_Vector_C/log_matrix_data.csv
+      - models/utilities/finite_difference/verif/SIM_analytical_comparison/vector/RUN_Vector_C/log_vector_data.csv
+        vs. models/utilities/finite_difference/verif/SIM_analytical_comparison/verif_data/vector/RUN_Vector_C/log_vector_data.csv
 
     vector/Run_Vector_D/input.py:
       compare:
-      - models/utilities/finite_difference/verif/SIM_analytical_comparison/vector/RUN_Vector_D/log_matrix_data.csv
-        vs. models/utilities/finite_difference/verif/SIM_analytical_comparison/verif_data/vector/RUN_Vector_D/log_matrix_data.csv
+      - models/utilities/finite_difference/verif/SIM_analytical_comparison/vector/RUN_Vector_D/log_vector_data.csv
+        vs. models/utilities/finite_difference/verif/SIM_analytical_comparison/verif_data/vector/RUN_Vector_D/log_vector_data.csv
 SIM_math_utils_comparison_finite_difference:
   model_dir: models/utilities/finite_difference
   path: models/utilities/finite_difference/verif/SIM_math_utils_comparison
