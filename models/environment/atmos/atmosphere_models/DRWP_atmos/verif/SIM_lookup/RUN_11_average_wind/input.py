@@ -19,5 +19,7 @@ trick.add_read(6,"luwinds.lookup_table_winds.compute_average_wind(1,0,1000)")
 trick.add_read(7,"luwinds.lookup_table_winds.compute_average_wind(1,0,10000)")
 trick.add_read(8,"luwinds.lookup_table_winds.compute_average_wind(0,0.1)")
 trick.add_read(9,"luwinds.lookup_table_winds.compute_average_wind(5,0,1000)")
+trick.add_read(10,"luwinds.lookup_table_winds.compute_average_wind_interp(0,1000,10)")
+trick.add_read(11,"luwinds.lookup_table_winds.compute_average_wind_interp(0,0,10)")
 
-trick.stop(9)
+trick.stop(11)
