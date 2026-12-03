@@ -36,7 +36,7 @@ PROGRAMMERS:
 #include <fstream>
 #include <algorithm>
 //#include <cstring> // strerror
-//#include <iostream>
+#include <iostream>
 
 #include "../include/lookup_winds.hh"
 #include "cml/models/utilities/cml_message/include/cml_message.hh"
@@ -702,6 +702,21 @@ LookupAtmosWinds::compute_average_wind(
   jeod::Vector3::initialize(average_wind);
   DRWPTableLookup & table_ = TableLookup_array[table_index];
   size_t num_alts = 0;
+
+  //Need to activate the current table if different from the one active in the sim
+  bool was_active = table_.is_active();
+  if(!was_active) {
+    if (!table_.verified) {
+      table_.verify(true);
+    } else  {
+      table_.subscribe();
+    }
+  }
+
+  if (!table_.initialized_with_vertical_component) {
+    w = 0.0;
+  }
+  
   // accessing the winds data directly is challenging, so just run the update.
   if ( full_domain) {
     for (double const & altitude_ : table_.independent->data) {
@@ -748,10 +763,17 @@ LookupAtmosWinds::compute_average_wind(
     // that is not the current altitude. If the model is currently active, that
     // might cause some problems with data logging.
     // Reset model outputs to current table and altitude.
+
+    if (!was_active) {
+      table_.unsubscribe(); // Deactivate the current table if it was not active before
+    }
+
     if (active) {
       update(original_altitude);
     }
   }
+
+
 }
 
 /****************************************************************************/
@@ -773,6 +795,20 @@ LookupAtmosWinds::compute_average_wind_interp(
   const double original_altitude = altitude;
   jeod::Vector3::initialize(average_wind);
   DRWPTableLookup & table_ = TableLookup_array[table_index];
+
+  //Need to activate the current table if different from the one active in the sim
+  bool was_active = table_.is_active();
+  if(!was_active) {
+    if (!table_.verified) {
+      table_.verify(true);
+    } else  {
+      table_.subscribe();
+    }
+  }
+
+  if (!table_.initialized_with_vertical_component) {
+    w = 0.0;
+  }
 
   // Table logic to maintain bounds of operated on
   // altitude array within available domain
@@ -815,6 +851,11 @@ LookupAtmosWinds::compute_average_wind_interp(
   // that is not the current altitude. If the model is currently active, that
   // might cause some problems with data logging.
   // Reset model outputs to current table and altitude.
+
+  if (!was_active) {
+    table_.unsubscribe(); // Deactivate the current table if it was not active before
+  }
+
   if (active) {
     update(original_altitude);
   }
@@ -869,6 +910,10 @@ void LookupAtmosWinds::calculate_wind_mag_dir()
   wind_velocity_tc[0] = v;
   wind_velocity_tc[1] = u;
   wind_velocity_tc[2] = -w;
+
+  // ADD THIS DEBUG PRINT:
+  std::cout << "DEBUG: Altitude = " << altitude 
+  << " | u = " << u << " | v = " << v << " | w = " << w << "\n";
 }
 
 /*****************************************************************************
