@@ -744,7 +744,36 @@ Simply averaging the wind velocities provides
 information, but it is highly subject to misinterpretation and
 misapplication.
 
+\subsubsection{LookupAtmosWinds::compute\_average\_wind\_interp(...)}
+\textit{Called from: \textbf{external}}
 
+This method computes the interpolated average of the wind velocity vectors, outputting
+the computed average into the 3-element vector \textit{average\_wind} with
+the three components representing average expressed in the topocentric
+NED frame.
+
+This method has two different calling interfaces with 3 or 4
+arguments. We will look at the 4-argument method, the others are derived
+from it.
+\begin{enumerate}
+\item \textbf{table index} The averages will be taken from the data table at
+  the specified index in the \textit{TableLookup\_array} array. If this is
+  not specified (3 argument signatures):
+  \begin{itemize}
+  \item if the model is active, it will use the table currently in use.
+  \item if the model is not active, it will the first table in the
+    \textit{TableLookup\_array} array.
+  \end{itemize}
+\item \textbf{minimum altitude}
+\item \textbf{maximum altitude} The minimum and maximum altitudes are
+  presented as a pair of arguments. The model supports specification of an
+  altitude domain over which to compute the average winds.
+\item \textbf{step altitude} The step altitude is the resolution at which 
+  the function will interpolate. (E.g. a step of 10m means the function will
+  calculate a new wind value to add to average every 10m of altitude).
+\end{enumerate}
+
+Behind the scenes, the three argument method feeds into the four argument method.
 
 \subsubsection{LookupAtmosWinds::(calculate\_speed\_of\_sound)}
 \textit{Called from:  \textbf{update()}}
@@ -1489,7 +1518,7 @@ obtained from a higher altitude (black line).
 \clearpage
 
 %***********************************************************************
-% RUN_07
+% RUN_11
 %***********************************************************************
 \subsection{RUN\_11\_average\_wind}
 \textbf{Configuration:}\\ preload\\
@@ -1497,7 +1526,7 @@ obtained from a higher altitude (black line).
 \textit{Binaries/DRWP\_no\_w\_comp.bin}, profile $1771$ (\textit{RUN\_01})
 
 \textbf{Purpose:}\\ To test the different methods of calling
-\textit{compute\_average\_wind(...)}.
+\textit{compute\_average\_wind(...)} and \textit{compute\_average\_wind\_interp(...)}.
 
 The logged output for this test-run includes the same variables as the previous
 test-runs, with the addition of the average velocity outputs at the end. It
@@ -1518,23 +1547,37 @@ Summary of results:
 \item average winds not computed, values are zero-vector
 \item Zero-argument method: average winds computed over full domain for
   the current index (0).
-\item One-argument method: average winds computed over full domain
+\item One-argument {compute\_average\_winds}: average winds computed over full domain
   specifically for index 0.
-\item Two-argument method: average winds computed over domain [0,1000]
+\item Two-argument {compute\_average\_winds}: average winds computed over domain [0,1000]
   for index 0.
-\item Two-argument method: average winds computed over domain [0,10000]
+\item Two-argument {compute\_average\_winds}: average winds computed over domain [0,10000]
   for index 0.
-\item One-argument method: average winds computed over full domain
+\item One-argument {compute\_average\_winds}: average winds computed over full domain
   for index 1 while the model continues to use index 0 for scheduled updates.
-\item Three-argument method: average winds computed over domain [0,1000]
+\item Three-argument {compute\_average\_winds}: average winds computed over domain [0,1000]
   for index 1 while the model continues to use index 0 for scheduled updates.
-\item Three-argument method: average winds computed over domain [0,10000]
+\item Three-argument {compute\_average\_winds}: average winds computed over domain [0,10000]
   for index 1 while the model continues to use index 0 for scheduled updates.
-\item Two-argument method: average winds computed over domain [0,0.1]
+\item Two-argument {compute\_average\_winds}: average winds computed over domain [0,0.1]
   for index 0. There are no calibrated points in this domain, an error
   is posted and the average velocity is set to the zero vector.
-\item Three-argument method: average winds computed over domain [0,1000]
+\item Three-argument {compute\_average\_winds}: average winds computed over domain [0,1000]
   for index 5. There is no profile loaded to index 5, an error is posted
+  and the average velocity is set to the zero vector.
+\item Three-argument {compute\_average\_winds\_interp}: interpolated average winds computed over domain [0,1000]
+  for the current index with a step size of 10.
+\item Three-argument {compute\_average\_winds\_interp}: interpolated average winds computed over domain [0,0]
+  for the current index with a step size of 10. This should output a zero vector, since the domain has 0 range.
+\item Four-argument {compute\_average\_winds\_interp}: interpolated average winds computed over domain [0,10000]
+  for index 0 with a step size of 10.
+\item Four-argument {compute\_average\_winds\_interp}: interpolated average winds computed over domain [0,1000]
+  for index 1 with a step size of 10.
+\item Four-argument {compute\_average\_winds\_interp}: interpolated average winds computed over domain [0,1000]
+  for index 0 with an invalid step size of -10. The function errors and the average vector is set to the zero 
+  vector.
+\item Four-argument {compute\_average\_winds\_interp}: interpolated average winds computed over domain [0,1000]
+  for index 5 with a step size of 10. There is no profile loaded to index 5, an error is posted
   and the average velocity is set to the zero vector.
 \end{enumerate}
 
