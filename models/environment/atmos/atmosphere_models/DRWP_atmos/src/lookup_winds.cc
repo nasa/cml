@@ -897,9 +897,6 @@ void LookupAtmosWinds::calculate_wind_mag_dir()
   wind_velocity_tc[1] = u;
   wind_velocity_tc[2] = -w;
 
-  // ADD THIS DEBUG PRINT:
-  std::cout << "DEBUG: Altitude = " << altitude 
-  << " | u = " << u << " | v = " << v << " | w = " << w << "\n";
 }
 
 /*****************************************************************************
