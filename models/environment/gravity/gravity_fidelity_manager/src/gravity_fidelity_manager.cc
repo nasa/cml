@@ -71,6 +71,6 @@ GravityFidelityManager::update()
   // data type.  Therefore, even though degree and order are unsigned int
   // types, they must be stored as double.
   const auto new_degree_order = static_cast<unsigned int>(std::lround(degree_order));
+  grav_controls.spherical = new_degree_order == 0;
   grav_controls.set_degree_order(new_degree_order, new_degree_order);
-  grav_controls.spherical = grav_controls.get_degree() == 0;
 }
