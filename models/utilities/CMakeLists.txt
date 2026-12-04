@@ -40,6 +40,7 @@ add_cml_library(
         fault_management/include/trigger.hh
         fault_management/include/trigger_group.hh
         fault_management/include/untyped_variable.hh
+        finite_difference/include/finite_difference.hh
         math_utils/include/ellipsoid_intersection.hh
         math_utils/include/math_utils.hh
         math_utils/include/math_utils_private.hh
@@ -83,6 +84,7 @@ add_cml_library(
         fault_management/src/independent_variable.cc
         fault_management/src/rand_number.cc
         fault_management/src/trigger_group.cc
+        finite_difference/src/finite_difference.cc
         math_utils/src/math_utils.cc
         math_utils/src/quadratic_solver.cc
         subscriptions/src/subscriptions.cc
