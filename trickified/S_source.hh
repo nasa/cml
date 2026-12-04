@@ -22,6 +22,7 @@ PROGRAMMERS:
 #include "cml/models/dynamics/mass/mass_body_dispersed_init/include/mass_properties_dispersions.hh"
 #include "cml/models/dynamics/mass/mass_body_distribute_comp_to_core/include/mass_body_distribute_comp_to_core.hh"
 #include "cml/models/dynamics/state_descriptors/atmos_rel_state/include/atmos_relative_state.hh"
+#include "cml/models/dynamics/state_descriptors/boresight/include/boresight.hh"
 #include "cml/models/dynamics/state_descriptors/earth_moon_rotating_frame/include/earth_moon_rotating_frame.hh"
 #include "cml/models/dynamics/state_descriptors/extended_planetary_derived_state/include/extended_planetary_derived_state.hh"
 #include "cml/models/dynamics/state_descriptors/extended_planetary_derived_state/include/point_to_point.hh"

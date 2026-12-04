@@ -22,6 +22,7 @@ add_cml_library(
         mass_derivative_dynamics/include/mass_derivative_dynamics.hh
         state_descriptors/atmos_rel_state/include/atmos_relative_state.hh
         state_descriptors/atmos_rel_state/verif/SIM_nan_verif/atmos_rel_state_test.hh
+        state_descriptors/boresight/include/boresight.hh
         state_descriptors/earth_moon_rotating_frame/include/earth_moon_rotating_frame.hh
         state_descriptors/extended_planetary_derived_state/include/extended_planetary_derived_state.hh
         state_descriptors/extended_planetary_derived_state/include/point_to_point.hh
@@ -70,6 +71,7 @@ add_cml_library(
         mass/mass_body_distribute_comp_to_core/src/mass_body_distribute_comp_to_core.cc
         mass_derivative_dynamics/src/mass_derivative_dynamics.cc
         state_descriptors/atmos_rel_state/src/atmos_relative_state.cc
+        state_descriptors/boresight/src/boresight.cc
         state_descriptors/earth_moon_rotating_frame/src/earth_moon_rotating_frame.cc
         state_descriptors/extended_planetary_derived_state/src/extended_planetary_derived_state.cc
         state_descriptors/extended_planetary_derived_state/src/point_to_point.cc
