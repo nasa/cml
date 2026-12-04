@@ -12,10 +12,10 @@ jobs:
   license-check:
     runs-on: ubuntu-latest
     steps:
-    - name: Checkout code
-      uses: actions/checkout@v4
+      - name: Checkout code
+        uses: actions/checkout@v4
 
-    - name: Files contain correct license text
+      - name: Files contain correct license text
         uses: apache/skywalking-eyes/header@v0.9.0
         with:
           mode: check
