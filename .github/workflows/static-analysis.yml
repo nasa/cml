@@ -9,6 +9,17 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  license-check:
+    runs-on: ubuntu-latest
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Files contain correct license text
+        uses: apache/skywalking-eyes/header@v0.9.0
+        with:
+          mode: check
+
   code-format:
     runs-on: ubuntu-latest
     container:
@@ -25,7 +36,7 @@ jobs:
           dnf install -y 'dnf-command(config-manager)'
           dnf config-manager --set-enabled crb
           dnf update -y
-          dnf install -y git python3-devel bash make tar gzip
+          dnf install -y git python3-devel
 
       - name: Checkout code
         uses: actions/checkout@v4
