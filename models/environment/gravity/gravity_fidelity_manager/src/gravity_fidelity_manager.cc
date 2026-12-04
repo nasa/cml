@@ -70,8 +70,7 @@ GravityFidelityManager::update()
   // The simple-table-lookup generic capability uses double as the default
   // data type.  Therefore, even though degree and order are unsigned int
   // types, they must be stored as double.
-  grav_controls.degree =
-  grav_controls.order = std::lround(degree_order);
-
-  grav_controls.spherical = (grav_controls.degree == 0);
+  const auto new_degree_order = static_cast<unsigned int>(std::lround(degree_order));
+  grav_controls.set_degree_order(new_degree_order, new_degree_order);
+  grav_controls.spherical = grav_controls.get_degree() == 0;
 }
