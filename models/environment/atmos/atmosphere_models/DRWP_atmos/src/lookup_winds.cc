@@ -704,7 +704,7 @@ LookupAtmosWinds::compute_average_wind(
   size_t num_alts = 0;
 
   //Need to activate the current table if different from the one active in the sim
-  bool was_active = table_.is_active();
+  const bool was_active = table_.is_active();
   if(!was_active) {
     if (!table_.verified) {
       table_.verify(true);
@@ -797,7 +797,7 @@ LookupAtmosWinds::compute_average_wind_interp(
   DRWPTableLookup & table_ = TableLookup_array[table_index];
 
   //Need to activate the current table if different from the one active in the sim
-  bool was_active = table_.is_active();
+  const bool was_active = table_.is_active();
   if(!was_active) {
     if (!table_.verified) {
       table_.verify(true);
