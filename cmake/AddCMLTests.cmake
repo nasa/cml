@@ -53,7 +53,7 @@ function(add_cml_tests)
             cml::cml_mocks
             cml::trick_mocks
             cml::trick_unit_testing_libs
-            cml::cml_shared
+            cml::cml_unit_test
             Trick::Core
             JEOD::JEOD
             GTest::gtest_main

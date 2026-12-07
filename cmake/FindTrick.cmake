@@ -100,10 +100,12 @@ if (Trick_BIN_DIRECTORY)
         set(Trick_VERSION 0.0.0)
         set(Trick_VERSION_MAJOR 0)
     endif()
-    target_compile_definitions(trick_core
-        INTERFACE
-            TRICK_VER=${Trick_VERSION_MAJOR}
-    )
+
+    # NOTE: TRICK_VER is deliberately NOT defined on Trick::Core. It selects
+    # JEOD's Trick memory-manager configuration (config_trick10.hh), which we
+    # only want for normal (non-unit-test) builds. It is instead defined on the
+    # CML libraries in add_cml_library(), gated on CML_BUILD_UNIT_TESTS, so that
+    # unit-test code compiles against JEOD's test-harness memory manager.
 
     # Determine the Trick host CPU.
     execute_process(

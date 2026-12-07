@@ -29,7 +29,6 @@
 # possible:
 #
 #     Core    : The core JEOD repository
-#     Library : A prebuilt libjeod
 #
 # We search the following locations for JEOD, in order:
 #     1. Using the JEOD_HOME environment variable
@@ -37,7 +36,6 @@
 #     3. Looking in the externals/ directory
 
 set(JEOD_Core_FOUND FALSE)
-set(JEOD_Library_FOUND FALSE)
 
 add_library(jeod INTERFACE)
 add_library(JEOD::JEOD ALIAS jeod)
@@ -97,24 +95,13 @@ if (JEOD_HOME)
         endif()
     endif()
 
-    # Find libjeod.a for unit tests.
-    find_library(JEOD_LIBRARY
-        NAMES jeod
-        HINTS ${JEOD_HOME}
-        PATH_SUFFIXES lib_jeod_${Trick_HOST_CPU}
-    )
-    mark_as_advanced(JEOD_LIBRARY)
-    if (JEOD_LIBRARY)
-        # Since we found libjeod, any executable that depends on JEOD will link
-        # against it.
-        set(JEOD_Library_FOUND TRUE)
-        add_library(jeod_library STATIC IMPORTED)
-        set_target_properties(jeod_library PROPERTIES IMPORTED_LOCATION ${JEOD_LIBRARY})
-        target_link_libraries(jeod_library INTERFACE Trick::Core)
-        target_link_libraries(jeod INTERFACE jeod_library)
-    else()
-        set(_FAILURE_REASON "Could not find libjeod.a on your system!")
-    endif()
+    # NOTE: CML deliberately does NOT link against a prebuilt libjeod here. The
+    # prebuilt library is compiled with TRICK_BUILD=1 and references Trick's
+    # memory manager, which is unusable in unit tests. For unit tests, CML builds
+    # its own TRICK_BUILD=0 libjeod from these JEOD sources (see
+    # cmake/AddJEODUnitTestLibrary.cmake) and links JEOD::JEOD against it. For
+    # non-test builds, JEOD::JEOD provides include paths only; jeod symbols are
+    # left undefined and resolved downstream (e.g. by Trick verification sims).
 else()
     set(_FAILURE_REASON "Could not find JEOD on your system!")
 endif()
