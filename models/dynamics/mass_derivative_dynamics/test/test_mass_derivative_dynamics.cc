@@ -11,9 +11,9 @@
 // WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 // See the License for the specific language governing permissions and
 // limitations under the License.
-
 #include "../include/mass_derivative_dynamics.hh"
 #include "jeod/models/dynamics/dyn_body/verif/mock/dyn_body_mock.hh"
+#include "jeod/models/dynamics/mass/include/mass_properties.hh"
 #include "jeod/models/utils/math/include/matrix3x3.hh"
 #include "jeod/models/utils/math/include/vector3.hh"
 #include "jeod/models/utils/message/verif/mock/message_handler_mock.hh"
@@ -27,6 +27,7 @@
 #include <string>
 
 namespace {
+
 // Driver class which contains common setup variables and logic.
 class MassDerivativeDynamicsUnitTest : public testing::Test {
 public:
@@ -92,9 +93,10 @@ struct SweepStep {
 // Fully parameterized scenario.
 struct UpdateScenario {
     std::string name;
-    std::array<double, 3> initial_ang_vel;
-    double initial_mass;
-    std::array<SweepStep, num_cycles> steps;
+    std::array<double, 3> initial_ang_vel {0.0, 0.0, 1.0};
+    std::array<double, 3> r_nozzle {10.0, 0.0, 0.0};
+    double initial_mass {10.0};
+    std::array<SweepStep, num_cycles> steps {};
 };
 
 // Teach gtest how to print the scenario.
@@ -114,13 +116,13 @@ TEST_P(MassDerivativeDynamicsSweepTest, Update) {
     const UpdateScenario& scenario = GetParam();
     mass = scenario.initial_mass;
     jeod::Vector3::copy(scenario.initial_ang_vel.data(), dyn_body->composite_body.state.rot.ang_vel_this);
+    jeod::Vector3::copy(scenario.r_nozzle.data(), r_nozzle);
 
     MassDerivativeDynamics article(time, mass, inertia, r_propellant, r_nozzle, *dyn_body);
     article.subscribe();
     article.initialize();
 
-    for (std::size_t cycle = 0; cycle < scenario.steps.size(); ++cycle) {
-        const SweepStep& step = scenario.steps[cycle];
+    for (const auto& step : scenario.steps) {
         time += 1.0;
         mass = step.mass;
         article.update();
@@ -129,11 +131,11 @@ TEST_P(MassDerivativeDynamicsSweepTest, Update) {
     }
 }
 
-const UpdateScenario make_scenario(const std::size_t scenario_index) {
+UpdateScenario make_scenario(const std::size_t scenario_index) {
     std::array<double, num_cycles> mass {};
     std::array<std::array<double, 3>, num_cycles> expected_pseudo_force {};
     std::array<std::array<double, 3>, num_cycles> expected_pseudo_torque {};
-    UpdateScenario scenario {};
+    UpdateScenario scenario;
 
     switch (scenario_index) {
         // This run tests the effect of releasing the mass along the x-axis while it is
@@ -142,8 +144,6 @@ const UpdateScenario make_scenario(const std::size_t scenario_index) {
         // propellant offset is accounted for. delta-Inertia ~ (10^2) - (1^2) = 99.
         case 1:
             scenario.name = "ReleaseXAxisSpinningAboutZAxis";
-            scenario.initial_ang_vel = {0.0, 0.0, 1.0};
-            scenario.initial_mass = 10.0;
             mass = {9.0, 8.0, 7.0, 6.0, 5.0, 4.0, 3.0, 2.0, 1.0, 0.0, 0.0};
             expected_pseudo_force = {{
                 {0.0, -10.0, 0.0},
@@ -177,11 +177,10 @@ const UpdateScenario make_scenario(const std::size_t scenario_index) {
         // spinning about the  y- and z-axes. Because the mass motion is purely x-axis,
         // it should have the same delta-inertia effect on the y- and z-axes and the
         // torque on both axes should match and have the same component on each axis as
-        // test 0 delta-Inertia ~ (10^2) - (1^2) = 99.
+        // test case 1 delta-Inertia ~ (10^2) - (1^2) = 99.
         case 2:
             scenario.name = "ReleaseXAxisSpinningAboutYZAxes";
             scenario.initial_ang_vel = {0.0, 1.0, 1.0};
-            scenario.initial_mass = 10.0;
             mass = {9.0, 8.0, 7.0, 6.0, 5.0, 4.0, 3.0, 2.0, 1.0, 0.0, 0.0};
             expected_pseudo_torque = {{
                 {0.0, -99.0, -99.0},
@@ -211,241 +210,205 @@ const UpdateScenario make_scenario(const std::size_t scenario_index) {
             }};
             break;
 
-        //// This run tests the effect of releasing the mass at a point with a slight
-        //// y-axis offset from the x-axis while it is spinning about the z-axis.
-        //// Because the mass motion is purely in the x-y plane and the angular velocity
-        //// is along the z-axis, the torque should be oriented along the z-axis.
-        //// delta-Inertia ~ ((10^2) + (2^2) - (1^2) = 103.
-        //case 3:
-        //    scenario.name = "ReleaseYOffsetSpinningAboutZAxis";
-        //    scenario.initial_ang_vel = {10.0, 2.0, 1.0};
-        //    scenario.initial_mass = 10.0;
-        //    mass = {9.0, 8.0, 7.0, 6.0, 5.0, 4.0, 3.0, 2.0, 1.0, 0.0, 0.0};
-        //    expected_pseudo_torque = {{
-        //        {0.0, 0.0, -103.0},
-        //        {0.0, 0.0, -103.0},
-        //        {0.0, 0.0, -103.0},
-        //        {0.0, 0.0, -103.0},
-        //        {0.0, 0.0, -103.0},
-        //        {0.0, 0.0, -103.0},
-        //        {0.0, 0.0, -103.0},
-        //        {0.0, 0.0, -103.0},
-        //        {0.0, 0.0, -103.0},
-        //        {0.0, 0.0, -103.0},
-        //        {0.0, 0.0, 51.5},
-        //    }};
-        //    expected_pseudo_force = {{
-        //        {2.0, -1.0, 0.0},
-        //        {2.0, -1.0, 0.0},
-        //        {2.0, -1.0, 0.0},
-        //        {2.0, -1.0, 0.0},
-        //        {2.0, -1.0, 0.0},
-        //        {2.0, -1.0, 0.0},
-        //        {2.0, -1.0, 0.0},
-        //        {2.0, -1.0, 0.0},
-        //        {2.0, -1.0, 0.0},
-        //        {2.0, -1.0, 0.0},
-        //        {-1.0, 5.0, 0.0},
-        //    }};
-        //    break;
-//
-        //case 4:
-        //    scenario.name = "ReleaseXAxisSpinningAboutYZAxes";
-        //    scenario.initial_ang_vel = {0.0, 1.0, 1.0};
-        //    scenario.initial_mass = 10.0;
-        //    mass = {9.0, 8.0, 7.0, 6.0, 5.0, 4.0, 3.0, 2.0, 1.0, 0.0, 0.0};
-        //    expected_pseudo_torque = {{
-        //        {0.0, -99.0, -99.0},
-        //        {0.0, -99.0, -99.0},
-        //        {0.0, -99.0, -99.0},
-        //        {0.0, -99.0, -99.0},
-        //        {0.0, -99.0, -99.0},
-        //        {0.0, -99.0, -99.0},
-        //        {0.0, -99.0, -99.0},
-        //        {0.0, -99.0, -99.0},
-        //        {0.0, -99.0, -99.0},
-        //        {0.0, -99.0, -99.0},
-        //        {0.0, 49.5, 49.5},
-        //    }};
-        //    expected_pseudo_force = {{
-        //        {0.0, -10.0, 10.0},
-        //        {0.0, -10.0, 10.0},
-        //        {0.0, -10.0, 10.0},
-        //        {0.0, -10.0, 10.0},
-        //        {0.0, -10.0, 10.0},
-        //        {0.0, -10.0, 10.0},
-        //        {0.0, -10.0, 10.0},
-        //        {0.0, -10.0, 10.0},
-        //        {0.0, -10.0, 10.0},
-        //        {0.0, -10.0, 10.0},
-        //        {0.0, 5.0, -5.0},
-        //    }};
-        //    break;
-//
-        //case 5:
-        //    scenario.name = "ReleaseXAxisSpinningAboutYZAxes";
-        //    scenario.initial_ang_vel = {0.0, 1.0, 1.0};
-        //    scenario.initial_mass = 10.0;
-        //    mass = {9.0, 8.0, 7.0, 6.0, 5.0, 4.0, 3.0, 2.0, 1.0, 0.0, 0.0};
-        //    expected_pseudo_torque = {{
-        //        {0.0, -99.0, -99.0},
-        //        {0.0, -99.0, -99.0},
-        //        {0.0, -99.0, -99.0},
-        //        {0.0, -99.0, -99.0},
-        //        {0.0, -99.0, -99.0},
-        //        {0.0, -99.0, -99.0},
-        //        {0.0, -99.0, -99.0},
-        //        {0.0, -99.0, -99.0},
-        //        {0.0, -99.0, -99.0},
-        //        {0.0, -99.0, -99.0},
-        //        {0.0, 49.5, 49.5},
-        //    }};
-        //    expected_pseudo_force = {{
-        //        {0.0, -10.0, 10.0},
-        //        {0.0, -10.0, 10.0},
-        //        {0.0, -10.0, 10.0},
-        //        {0.0, -10.0, 10.0},
-        //        {0.0, -10.0, 10.0},
-        //        {0.0, -10.0, 10.0},
-        //        {0.0, -10.0, 10.0},
-        //        {0.0, -10.0, 10.0},
-        //        {0.0, -10.0, 10.0},
-        //        {0.0, -10.0, 10.0},
-        //        {0.0, 5.0, -5.0},
-        //    }};
-        //    break;
-//
-        //case 6:
-        //    scenario.name = "ReleaseXAxisSpinningAboutYZAxes";
-        //    scenario.initial_ang_vel = {0.0, 1.0, 1.0};
-        //    scenario.initial_mass = 10.0;
-        //    mass = {9.0, 8.0, 7.0, 6.0, 5.0, 4.0, 3.0, 2.0, 1.0, 0.0, 0.0};
-        //    expected_pseudo_torque = {{
-        //        {0.0, -99.0, -99.0},
-        //        {0.0, -99.0, -99.0},
-        //        {0.0, -99.0, -99.0},
-        //        {0.0, -99.0, -99.0},
-        //        {0.0, -99.0, -99.0},
-        //        {0.0, -99.0, -99.0},
-        //        {0.0, -99.0, -99.0},
-        //        {0.0, -99.0, -99.0},
-        //        {0.0, -99.0, -99.0},
-        //        {0.0, -99.0, -99.0},
-        //        {0.0, 49.5, 49.5},
-        //    }};
-        //    expected_pseudo_force = {{
-        //        {0.0, -10.0, 10.0},
-        //        {0.0, -10.0, 10.0},
-        //        {0.0, -10.0, 10.0},
-        //        {0.0, -10.0, 10.0},
-        //        {0.0, -10.0, 10.0},
-        //        {0.0, -10.0, 10.0},
-        //        {0.0, -10.0, 10.0},
-        //        {0.0, -10.0, 10.0},
-        //        {0.0, -10.0, 10.0},
-        //        {0.0, -10.0, 10.0},
-        //        {0.0, 5.0, -5.0},
-        //    }};
-        //    break;
-//
-        //case 7:
-        //    scenario.name = "ReleaseXAxisSpinningAboutYZAxes";
-        //    scenario.initial_ang_vel = {0.0, 1.0, 1.0};
-        //    scenario.initial_mass = 10.0;
-        //    mass = {9.0, 8.0, 7.0, 6.0, 5.0, 4.0, 3.0, 2.0, 1.0, 0.0, 0.0};
-        //    expected_pseudo_torque = {{
-        //        {0.0, -99.0, -99.0},
-        //        {0.0, -99.0, -99.0},
-        //        {0.0, -99.0, -99.0},
-        //        {0.0, -99.0, -99.0},
-        //        {0.0, -99.0, -99.0},
-        //        {0.0, -99.0, -99.0},
-        //        {0.0, -99.0, -99.0},
-        //        {0.0, -99.0, -99.0},
-        //        {0.0, -99.0, -99.0},
-        //        {0.0, -99.0, -99.0},
-        //        {0.0, 49.5, 49.5},
-        //    }};
-        //    expected_pseudo_force = {{
-        //        {0.0, -10.0, 10.0},
-        //        {0.0, -10.0, 10.0},
-        //        {0.0, -10.0, 10.0},
-        //        {0.0, -10.0, 10.0},
-        //        {0.0, -10.0, 10.0},
-        //        {0.0, -10.0, 10.0},
-        //        {0.0, -10.0, 10.0},
-        //        {0.0, -10.0, 10.0},
-        //        {0.0, -10.0, 10.0},
-        //        {0.0, -10.0, 10.0},
-        //        {0.0, 5.0, -5.0},
-        //    }};
-        //    break;
-//
-        //case 8:
-        //    scenario.name = "ReleaseXAxisSpinningAboutYZAxes";
-        //    scenario.initial_ang_vel = {0.0, 1.0, 1.0};
-        //    scenario.initial_mass = 10.0;
-        //    mass = {9.0, 8.0, 7.0, 6.0, 5.0, 4.0, 3.0, 2.0, 1.0, 0.0, 0.0};
-        //    expected_pseudo_torque = {{
-        //        {0.0, -99.0, -99.0},
-        //        {0.0, -99.0, -99.0},
-        //        {0.0, -99.0, -99.0},
-        //        {0.0, -99.0, -99.0},
-        //        {0.0, -99.0, -99.0},
-        //        {0.0, -99.0, -99.0},
-        //        {0.0, -99.0, -99.0},
-        //        {0.0, -99.0, -99.0},
-        //        {0.0, -99.0, -99.0},
-        //        {0.0, -99.0, -99.0},
-        //        {0.0, 49.5, 49.5},
-        //    }};
-        //    expected_pseudo_force = {{
-        //        {0.0, -10.0, 10.0},
-        //        {0.0, -10.0, 10.0},
-        //        {0.0, -10.0, 10.0},
-        //        {0.0, -10.0, 10.0},
-        //        {0.0, -10.0, 10.0},
-        //        {0.0, -10.0, 10.0},
-        //        {0.0, -10.0, 10.0},
-        //        {0.0, -10.0, 10.0},
-        //        {0.0, -10.0, 10.0},
-        //        {0.0, -10.0, 10.0},
-        //        {0.0, 5.0, -5.0},
-        //    }};
-        //    break;
-//
-        //case 8:
-        //    scenario.name = "ReleaseXAxisSpinningAboutYZAxes";
-        //    scenario.initial_ang_vel = {0.0, 1.0, 1.0};
-        //    scenario.initial_mass = 10.0;
-        //    mass = {9.0, 8.0, 7.0, 6.0, 5.0, 4.0, 3.0, 2.0, 1.0, 0.0, 0.0};
-        //    expected_pseudo_torque = {{
-        //        {0.0, -99.0, -99.0},
-        //        {0.0, -99.0, -99.0},
-        //        {0.0, -99.0, -99.0},
-        //        {0.0, -99.0, -99.0},
-        //        {0.0, -99.0, -99.0},
-        //        {0.0, -99.0, -99.0},
-        //        {0.0, -99.0, -99.0},
-        //        {0.0, -99.0, -99.0},
-        //        {0.0, -99.0, -99.0},
-        //        {0.0, -99.0, -99.0},
-        //        {0.0, 49.5, 49.5},
-        //    }};
-        //    expected_pseudo_force = {{
-        //        {0.0, -10.0, 10.0},
-        //        {0.0, -10.0, 10.0},
-        //        {0.0, -10.0, 10.0},
-        //        {0.0, -10.0, 10.0},
-        //        {0.0, -10.0, 10.0},
-        //        {0.0, -10.0, 10.0},
-        //        {0.0, -10.0, 10.0},
-        //        {0.0, -10.0, 10.0},
-        //        {0.0, -10.0, 10.0},
-        //        {0.0, -10.0, 10.0},
-        //        {0.0, 5.0, -5.0},
-        //    }};
-        //    break;
+        // This run tests the effect of releasing the mass at a point with a slight
+        // y-axis offset from the x-axis while it is spinning about the z-axis.
+        // Because the mass motion is purely in the x-y plane and the angular velocity
+        // is along the z-axis, the torque should be oriented along the z-axis.
+        // delta-Inertia ~ ((10^2) + (2^2) - (1^2) = 103.
+        case 3:
+            scenario.name = "ReleaseYOffsetSpinningAboutZAxis";
+            scenario.r_nozzle = {10.0, 2.0, 0.0};
+            mass = {9.0, 8.0, 7.0, 6.0, 5.0, 4.0, 3.0, 2.0, 1.0, 0.0, 0.0};
+            expected_pseudo_torque = {{
+                {0.0, 0.0, -103.0},
+                {0.0, 0.0, -103.0},
+                {0.0, 0.0, -103.0},
+                {0.0, 0.0, -103.0},
+                {0.0, 0.0, -103.0},
+                {0.0, 0.0, -103.0},
+                {0.0, 0.0, -103.0},
+                {0.0, 0.0, -103.0},
+                {0.0, 0.0, -103.0},
+                {0.0, 0.0, -103.0},
+                {0.0, 0.0, 51.5},
+            }};
+            expected_pseudo_force = {{
+                {2.0, -10.0, 0.0},
+                {2.0, -10.0, 0.0},
+                {2.0, -10.0, 0.0},
+                {2.0, -10.0, 0.0},
+                {2.0, -10.0, 0.0},
+                {2.0, -10.0, 0.0},
+                {2.0, -10.0, 0.0},
+                {2.0, -10.0, 0.0},
+                {2.0, -10.0, 0.0},
+                {2.0, -10.0, 0.0},
+                {-1.0, 5.0, 0.0},
+            }};
+            break;
+
+        // This run tests the effect of releasing the mass at a point with a slight
+        // y-axis offset from the x-axis while it is spinning about the y- and z-axes.
+        // Because the mass motion is in the x-y plane, there is an x-y cross-coupling
+        // in the delta-inertia that should produce a torque about the x-axis of
+        // magnitude (xy)_N - (xy)_P = 20 - 0 = 20.
+        // There is no angular velocity on the x-axis, so the cross-coupling does not
+        // affect the torque on the y-axis, which should therefore match the "99" from
+        // test case 2.
+        // The torque on the z-axis should match the "103" from test case 3 because there is
+        // no cross-coupling associated with the z-axis.
+        case 4:
+            scenario.name = "ReleaseYOffsetXSpinningAboutYZAxes";
+            scenario.r_nozzle = {10.0, 2.0, 0.0};
+            scenario.initial_ang_vel = {0.0, 1.0, 1.0};
+            mass = {9.0, 8.0, 7.0, 6.0, 5.0, 4.0, 3.0, 2.0, 1.0, 0.0, 0.0};
+            expected_pseudo_torque = {{
+                {20.0, -99.0, -103.0},
+                {20.0, -99.0, -103.0},
+                {20.0, -99.0, -103.0},
+                {20.0, -99.0, -103.0},
+                {20.0, -99.0, -103.0},
+                {20.0, -99.0, -103.0},
+                {20.0, -99.0, -103.0},
+                {20.0, -99.0, -103.0},
+                {20.0, -99.0, -103.0},
+                {20.0, -99.0, -103.0},
+                {-10.0, 49.5, 51.5},
+            }};
+            expected_pseudo_force = {{
+                {2.0, -10.0, 10.0},
+                {2.0, -10.0, 10.0},
+                {2.0, -10.0, 10.0},
+                {2.0, -10.0, 10.0},
+                {2.0, -10.0, 10.0},
+                {2.0, -10.0, 10.0},
+                {2.0, -10.0, 10.0},
+                {2.0, -10.0, 10.0},
+                {2.0, -10.0, 10.0},
+                {2.0, -10.0, 10.0},
+                {-1.0, 5.0, -5.0},
+            }};
+            break;
+
+        // This run tests the effect of releasing the mass along the z-axis while it is
+        // spinning about the z-axis. Because the propellant is still coming from the
+        // x-axis, the net effect should be due to internal motion only, producing zero
+        // force and a small positive torque about the z-axis.
+        case 5:
+            scenario.name = "ReleaseZAxisSpinningAboutZAxis";
+            scenario.r_nozzle = {0.0, 0.0, 10.0};
+            mass = {9.0, 8.0, 7.0, 6.0, 5.0, 4.0, 3.0, 2.0, 1.0, 0.0, 0.0};
+            expected_pseudo_torque = {{
+                {0.0, 0.0, 1.0},
+                {0.0, 0.0, 1.0},
+                {0.0, 0.0, 1.0},
+                {0.0, 0.0, 1.0},
+                {0.0, 0.0, 1.0},
+                {0.0, 0.0, 1.0},
+                {0.0, 0.0, 1.0},
+                {0.0, 0.0, 1.0},
+                {0.0, 0.0, 1.0},
+                {0.0, 0.0, 1.0},
+                {0.0, 0.0, -0.5},
+            }};
+            expected_pseudo_force = {{
+                {0.0, 0.0, 0.0},
+                {0.0, 0.0, 0.0},
+                {0.0, 0.0, 0.0},
+                {0.0, 0.0, 0.0},
+                {0.0, 0.0, 0.0},
+                {0.0, 0.0, 0.0},
+                {0.0, 0.0, 0.0},
+                {0.0, 0.0, 0.0},
+                {0.0, 0.0, 0.0},
+                {0.0, 0.0, 0.0},
+                {0.0, 0.0, 0.0},
+            }};
+            break;
+
+        // This run tests the effect of releasing the mass along the x-axis while it is
+        // spinning about the x-axis, with the propellant also located on the x-axis.
+        // The effect should be NULL.
+        case 6:
+            scenario.name = "ReleaseXAxisSpinningAboutXAxis";
+            scenario.initial_ang_vel = {1.0, 0.0, 0.0};
+            mass = {9.0, 8.0, 7.0, 6.0, 5.0, 4.0, 3.0, 2.0, 1.0, 0.0, 0.0};
+            expected_pseudo_torque = {{}};
+            expected_pseudo_force = {{}};
+            break;
+
+        // This run tests the effect of releasing the mass from a point in the y-z plane
+        // relative to the propellant source while it is rotating on the z-axis.
+        // This should produce a torque on all 3-axes.
+        // Note - even though the mass-motion has no x-component, the original
+        // propellant position has an x-component, so the nozzle has an x-position, so
+        // the angular momentum of the released mass has an x-component, so there must
+        // be an x-axis torque.
+        case 7:
+            scenario.name = "ReleaseYZAxesThreeAxisSpin";
+            scenario.r_nozzle = {1.0, 5.0, 10.0};
+            mass = {9.0, 8.0, 7.0, 6.0, 5.0, 4.0, 3.0, 2.0, 1.0, 0.0, 0.0};
+            expected_pseudo_torque = {{
+                {10.0, 50.0, -25.0},
+                {10.0, 50.0, -25.0},
+                {10.0, 50.0, -25.0},
+                {10.0, 50.0, -25.0},
+                {10.0, 50.0, -25.0},
+                {10.0, 50.0, -25.0},
+                {10.0, 50.0, -25.0},
+                {10.0, 50.0, -25.0},
+                {10.0, 50.0, -25.0},
+                {10.0, 50.0, -25.0},
+                {-5.0, -25.0, 12.5},
+            }};
+            expected_pseudo_force = {{
+                {5.0, -1.0, 0.0},
+                {5.0, -1.0, 0.0},
+                {5.0, -1.0, 0.0},
+                {5.0, -1.0, 0.0},
+                {5.0, -1.0, 0.0},
+                {5.0, -1.0, 0.0},
+                {5.0, -1.0, 0.0},
+                {5.0, -1.0, 0.0},
+                {5.0, -1.0, 0.0},
+                {5.0, -1.0, 0.0},
+                {-2.5, 0.5, 0.0},
+            }};
+            break;
+
+        // This run tests the effect of releasing mass at a variable rate along
+        // the x-axis while it is spinning about the z-axis. Consequential torque
+        // should be variable and about the z-axis only.
+        case 8:
+            scenario.name = "VariableMassRateRelease";
+            mass = {10.0, 9.0, 7.0, 6.0, 5.0, 2.0, 1.0, 0.0, 0.0};
+            expected_pseudo_torque = {{
+                {0.0, 0.0, 0.0},
+                {0.0, 0.0, -148.5},
+                {0.0, 0.0, -247.5},
+                {0.0, 0.0, -49.5},
+                {0.0, 0.0, -99.0},
+                {0.0, 0.0, -396.0},
+                {0.0, 0.0, 0.0},
+                {0.0, 0.0, -99.0},
+                {0.0, 0.0, 49.5},
+                {0.0, 0.0, 0.0},
+                {0.0, 0.0, 0.0},
+            }};
+            expected_pseudo_force = {{
+                {0.0, 0.0, 0.0},
+                {0.0, -15.0, 0.0},
+                {0.0, -25.0, 0.0},
+                {0.0, -5.0, 0.0},
+                {0.0, -10.0, 0.0},
+                {0.0, -40.0, 0.0},
+                {0.0, 0.0, 0.0},
+                {0.0, -10.0, 0.0},
+                {0.0, 5.0, 0.0},
+                {0.0, 0.0, 0.0},
+                {0.0, 0.0, 0.0},
+            }};
+            break;
 
         default:
             break;
@@ -465,13 +428,13 @@ INSTANTIATE_TEST_SUITE_P(
     MassDerivativeDynamicsSweepTest,
     testing::Values(
         make_scenario(1),
-        make_scenario(2)
-        //make_scenario(3),
-        //make_scenario(4),
-        //make_scenario(5),
-        //make_scenario(6),
-        //make_scenario(7),
-        //make_scenario(8),
+        make_scenario(2),
+        make_scenario(3),
+        make_scenario(4),
+        make_scenario(5),
+        make_scenario(6),
+        make_scenario(7),
+        make_scenario(8)
     ),
     [](const testing::TestParamInfo<UpdateScenario>& test_info) {
         return test_info.param.name;
