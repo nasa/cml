@@ -8,7 +8,7 @@ PURPOSE: (
 PROGRAMMERS:
   (((Gary Turner) (OSR) (Aug 2023) (ANTARES)
     (initial, simplified version of the more comprehensive SeparationState.))
-   ((Zachary Bottorff) (OSR) (Nov 2026) (ANTARES)
+   ((Zachary Bottorff) (OSR) (Dec 2026) (ANTARES)
     (Added clock_angle and rates of change))
   )
 ***********************************************************************/
@@ -311,8 +311,7 @@ void Boresight::deactivate()
 /*****************************************************************************
 assign_indices
 Purpose: Check that user-provided array of axis indices is valid. If so,
-assign those values to the axis_indices parameter. If a nullptr
-is given, do not alter the axis_indices parameter. Otherwise, publish
+assign those values to the axis_indices parameter. Otherwise, publish
 a CMLMessage::error and do not alter the axis_indices parameter.
 ******************************************************************************/
 void Boresight::assign_indices( AxisIndex axis_a,
@@ -326,11 +325,6 @@ void Boresight::assign_indices( AxisIndex axis_a,
 /*******************************************************************************/
 void Boresight::assign_indices(AxisIndex axis_indices_[3])
 {
-  if (axis_indices_ == nullptr) {
-    // If input is nullptr, do nothing
-    return;
-  }
-    
   // Save the current state of axis_indices in case of failure
   AxisIndex old_axis_indices[3];
   old_axis_indices[0] = axis_indices[0];

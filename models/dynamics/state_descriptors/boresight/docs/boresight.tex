@@ -12,7 +12,6 @@
 \sisetup{
         table-alignment-mode=format,
         table-number-alignment=center,
-        % table-auto-round=true,
         table-format=2.6,
         round-mode=places,
         round-precision=6,
@@ -71,7 +70,7 @@
  \textbf{Version} & \textbf{Date} & \textbf{Author} & \textbf{Purpose} \\ \hline
  \hline
 1 & July 2025 & Hirad Mirhashemi & Initial Version \\ \hline
-2 & November 2026 & Zachary Bottorff & Updates including clock angle and rates of change \\ \hline
+2 & December 2026 & Zachary Bottorff & Introduce clock angle and rates of change \\ \hline
 \end{tabular}
 \end{center}
 }
@@ -536,27 +535,32 @@ vehicle.boresight.subscribe()
 
 \chapter{Verification and Validation}
 The Boresight model was unit-tested across a series of validation scenarios to ensure correct handling of initialization, \
-subscription, relative positioning, and sight-angle computation. A total of 71 test runs were developed to cover all code paths, \
+subscription, relative positioning, and sight-angle computation. A total of 11 test runs were developed to cover all code paths, \
 including edge cases for computations and initialization, resulting in the code coverage as shown in Figure \ref{fig:code_coverage}.
 \section{Code Coverage}
 \begin{figure}[h]
     \centering
-%     \includegraphics[width=1\textwidth]{Figs/code_coverage.png}
+    \includegraphics[width=1\textwidth]{Figs/boresight_coverage_overview.png}
     \caption{Code Coverage}
     \label{fig:code_coverage}
 \end{figure}
 
 \subsection{Exceptions}
-TODO: UPDATE
 
-This code coverage does not include the five lines that check whether the model is enabled or active in the \texttt{SubscriptionBase}, \
+This code coverage does not include the destructor, likely due to a peculiarity with Trick.
+
+It also does not include the five lines that check whether the model is enabled or active in the \texttt{SubscriptionBase}, \
 as including these lines wouldn't add much validation to the model and would require modifying the base class attributes.
 
 \begin{figure}[H]
     \centering
-%     \includegraphics[width=0.5\textwidth]{Figs/excep2.png}
-%     \includegraphics[width=0.5\textwidth]{Figs/excep1.png}
-    \caption{TODO: UPDATE Exceptions}
+    \includegraphics[width=0.5\textwidth]{Figs/boresight_coverage_destructor.png}
+    \includegraphics[width=0.5\textwidth]{Figs/boresight_coverage_except1.png}
+    \includegraphics[width=0.5\textwidth]{Figs/boresight_coverage_except2.png}
+    \includegraphics[width=0.5\textwidth]{Figs/boresight_coverage_except3.png}
+    \includegraphics[width=0.5\textwidth]{Figs/boresight_coverage_except4.png}
+    \includegraphics[width=0.5\textwidth]{Figs/boresight_coverage_except5.png}
+    \caption{Exceptions}
     \label{fig:exceptions}
 \end{figure}
 

@@ -10,7 +10,7 @@ LIBRARY DEPENDENCY:
 
 PROGRAMMERS:
   (((Gary Turner) (OSR) (Aug 2023) (ANTARES) (initial)
-   ((Zachary Bottorff) (OSR) (Nov 2026) (ANTARES) (Complete model)
+   ((Zachary Bottorff) (OSR) (Dec 2026) (ANTARES) (Complete model)
   )
 
 NOTES:
