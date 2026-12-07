@@ -78,7 +78,6 @@ MassDerivativeDynamics::MassDerivativeDynamics(
   inertia_history.resize(6);
   if (R_nozzle == nullptr ||
       R_propellant == nullptr) {
-    // NOTE -- this block is not covered in regression testing.
     CMLMessage::fail(
       __FILE__,__LINE__,"Invalid construction\n",
       "The position vectors are NULL.\n");
