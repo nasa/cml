@@ -83,6 +83,7 @@ class BoresightUnitSimObject: public Trick::SimObject {
     (1.0 , "scheduled") boresight.update();
 
     // added for additional code coverage
+    ("shutdown")    boresight.assign_indices(axis_indices[0], axis_indices[1], axis_indices[2]);
     ("shutdown")    boresight.unsubscribe();
     ("shutdown")    boresight.get_source();
     ("shutdown")    boresight.get_target();

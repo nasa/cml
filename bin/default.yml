@@ -69,6 +69,7 @@ SIM_boresight:
       compare:
       - models/dynamics/state_descriptors/boresight/verif/SIM_verif/RUN_tgt_velocity/log_test_data.csv
         vs. models/dynamics/state_descriptors/boresight/verif/SIM_verif/verif_data/RUN_tgt_velocity/log_test_data.csv
+    ERROR_invalid_index/input.py: null
     FAIL_init_with_bad_point/input.py:
       returns: 1
     FAIL_invalid_initialize/input.py:
