@@ -33,29 +33,22 @@ include_guard()
 include(SetCMLCompileWarnings)
 
 function(add_cml_library)
-    set(options NO_TEST_VARIANT)
+    set(options)
     set(one_value_args NAME)
     set(multi_value_args HEADERS SOURCES)
     cmake_parse_arguments(ARG "${options}" "${one_value_args}" "${multi_value_args}" ${ARGN})
 
     if(ARG_UNPARSED_ARGUMENTS)
-        message(FATAL_ERROR "Unkown arguments passed to add_cml_library: ${ARG_UNPARSED_ARGUMENTS}")
+        message(FATAL_ERROR "Unknown arguments passed to add_cml_library: ${ARG_UNPARSED_ARGUMENTS}")
     endif()
     if (NOT DEFINED ARG_NAME)
         message(FATAL_ERROR "Attempted to specify a CML library with no name")
     endif()
 
-    # We always build the main (Trick-flavored) CML library. When unit tests are
-    # enabled we ALSO build a parallel "unit test" variant of the library from the
-    # same sources, but compiled against JEOD's test-harness memory manager
-    # (config_test_harness.hh, selected by omitting TRICK_VER) rather than Trick's.
-    # The two variants coexist in a single build: the main library feeds the
-    # installed libcml and the Trick sims, while the unit-test variants are
-    # aggregated into libcml_unit_test (see the top-level CMakeLists) and linked by
-    # the unit tests against the TRICK_BUILD=0 libjeod. Pass NO_TEST_VARIANT to skip
-    # the unit-test variant for helper libraries that aren't part of libcml.
+    # We build two versions of each CML component library: the real, Trick-environment
+    # version and the unit test (Trick-less) version.
     set(_cml_variants main)
-    if (CML_BUILD_UNIT_TESTS AND NOT ARG_NO_TEST_VARIANT)
+    if (CML_BUILD_UNIT_TESTS)
         list(APPEND _cml_variants unit_test)
     endif()
 
@@ -88,7 +81,7 @@ function(add_cml_library)
             PUBLIC
                 m
                 Trick::Core
-                JEOD::JEOD
+                JEOD::Core
                 LibXml2::LibXml2
             PRIVATE
                 $<$<BOOL:${CML_CODE_COVERAGE}>:--coverage>
@@ -101,21 +94,12 @@ function(add_cml_library)
         )
 
         target_compile_definitions(${LIBRARY_NAME}
+            PUBLIC
+                # Don't define TRICK_VER for unit tests.
+                $<$<NOT:$<STREQUAL:${_variant},unit_test>>:TRICK_VER=${Trick_VERSION_MAJOR}>
             PRIVATE
                 _USE_MATH_DEFINES
         )
-
-        # TRICK_VER selects JEOD's Trick memory-manager configuration
-        # (config_trick10.hh, via utils/sim_interface/include/config.hh). Only the
-        # main library gets it. The unit-test variant omits it so that
-        # JEOD_UNIT_TEST selects config_test_harness.hh, matching libjeod built with
-        # TRICK_BUILD=0. This definition previously lived on Trick::Core.
-        if (NOT _variant STREQUAL "unit_test")
-            target_compile_definitions(${LIBRARY_NAME}
-                PUBLIC
-                    TRICK_VER=${Trick_VERSION_MAJOR}
-            )
-        endif()
 
         # Add warning flags. Instrument the build for code coverage if CML_CODE_COVERAGE
         # is true and sanitizing if CML_USE_SANITIZERS is true.

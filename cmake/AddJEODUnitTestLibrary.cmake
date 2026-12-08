@@ -15,54 +15,29 @@
 # AddJEODUnitTestLibrary
 # ----------------------
 #
-# The prebuilt libjeod that CML normally links against (JEOD::JEOD) is compiled
-# with TRICK_BUILD=1, so it references Trick's memory manager. That memory
-# manager is unavailable in a unit-test context, which makes the prebuilt library
-# unusable for linking CML's gtest/gmock unit tests (which pull in jeod base-class
-# symbols through JEOD's header-only mocks).
+# When linking against a libjeod for unit tests, we need to make sure that we're
+# linking against a version that was built specifically for unit testing (i.e.,
+# with TRICK_BUILD=0). This removes references to Trick's memory manager and
+# allows us to use a decent chunk of JEOD functionality without having to stand
+# up an entire Trick environment.
 #
-# To support unit tests, we build a *second* libjeod from the same JEOD sources,
-# but with TRICK_BUILD=0. That configuration swaps in JEOD's config_test_harness.hh
-# memory manager, which has no Trick dependency. We drive that build directly from
-# CML's CMake via ExternalProject so it happens as part of the normal unit-test
-# build. CML's CMake no longer references a prebuilt TRICK_BUILD=1 libjeod at all;
-# that prebuilt still exists under externals/jeod and is used only by the Trick
-# verification sims, which build outside of CMake.
-#
+# We could rely on users providing their own unit testing version of JEOD, but
+# it's much easier to just built it ourselves by declaring it as an external
+# CMake project and having CMake handle it for us.
+
 # This module creates the following target:
 #
 #     cml::jeod_unit_test : an imported static libjeod.a compiled with
-#                           TRICK_BUILD=0, suitable for linking unit tests.
-#
-# The caller re-points the JEOD::JEOD interface's link library to this target so
-# that every unit-test consumer -- test executables, cml_mocks, the CML libraries
-# themselves -- resolves jeod symbols against the TRICK_BUILD=0 library. Combined
-# with CML being compiled without TRICK_VER for unit tests (see add_cml_library),
-# both the compiled flavor and the linked flavor of JEOD are the test harness.
+#                           TRICK_BUILD=0, suitable for linking into unit tests.
 
 include_guard()
-include(ExternalProject)
 
-# The JEOD unit-test library is built out-of-source under CML's build tree. This
-# is deliberately separate from the make-based build directory
-# (externals/jeod/build_${cpu}) and its install directory (lib_jeod_${cpu}) that
-# produce the prebuilt TRICK_BUILD=1 library, so that both can coexist.
 set(JEOD_UT_BINARY_DIR ${cml_BINARY_DIR}/jeod_unit_test)
 set(JEOD_UT_LIBRARY ${JEOD_UT_BINARY_DIR}/libjeod.a)
 
-# Configure and build the TRICK_BUILD=0 libjeod from the JEOD sources.
-#
-# Notes:
-#   * ENABLE_UNIT_TESTS must stay 0: ENABLE_UNIT_TESTS=1 would append
-#     tools/test_harness/src, which does not exist in this checkout, and would add
-#     coverage instrumentation we don't want on JEOD. TRICK_BUILD=0 by itself
-#     already selects the non-Trick (test harness) memory manager.
-#   * DE4XX_ONLY must stay 0 or the `jeod` library target is not created.
-#   * We only build the `jeod` target, which avoids compiling the large de4xx
-#     ephemeris shared-object data libraries that we don't need for unit tests.
-#   * POSITION_INDEPENDENT_CODE is forced on because unit-test executables are
-#     linked as PIE, and the JEOD build does not set -fPIC on its own.
-ExternalProject_Add(jeod_unit_test_ep
+# Configure and build the unit test libjeod from the JEOD sources.
+include(ExternalProject)
+ExternalProject_Add(lib_jeod_unit_test
     SOURCE_DIR ${JEOD_HOME}
     BINARY_DIR ${JEOD_UT_BINARY_DIR}
     DOWNLOAD_COMMAND ""
@@ -79,17 +54,17 @@ ExternalProject_Add(jeod_unit_test_ep
 
 # Expose the built archive as an imported target. The build step above is wired
 # in as a dependency so the archive is produced before any consumer links it.
-add_library(jeod_library_unit_test STATIC IMPORTED GLOBAL)
-set_target_properties(jeod_library_unit_test PROPERTIES
+add_library(jeod_unit_test STATIC IMPORTED GLOBAL)
+set_target_properties(jeod_unit_test PROPERTIES
     IMPORTED_LOCATION ${JEOD_UT_LIBRARY}
 )
-add_dependencies(jeod_library_unit_test jeod_unit_test_ep)
+add_dependencies(jeod_unit_test lib_jeod_unit_test)
 
 # JEOD (TRICK_BUILD=0) still needs er7_utils and the rest of the Trick symbols it
 # references. Link against CML's Trick unit-test libraries, which also keeps the
 # static-library link order correct (jeod before er7_utils). Those libraries use a
 # non-Trick er7_utils built from source (see utility/CMakeLists.txt), so er7_utils
 # allocations don't go through Trick's memory manager either.
-target_link_libraries(jeod_library_unit_test INTERFACE cml::trick_unit_testing_libs)
+target_link_libraries(jeod_unit_test INTERFACE cml::trick_unit_testing_libs)
 
-add_library(cml::jeod_unit_test ALIAS jeod_library_unit_test)
+add_library(cml::jeod_unit_test ALIAS jeod_unit_test)

@@ -35,9 +35,9 @@ list(APPEND CMAKE_MODULE_PATH "${cml_SOURCE_DIR}/cmake")
 # Specify CML build options                                                    #
 # ---------------------------------------------------------------------------- #
 option(CML_BUILD_UNIT_TESTS
-"Build unit tests. Note that this requires Trick and JEOD libraries to be built \
-beforehand, and the CMake configuration step will fail if libtrick or libjeod \
-cannot be found." OFF)
+"Build unit tests. Note that this requires Trick libraries to be built \
+beforehand, and the CMake configuration step will fail if libtrick cannot be \
+found." OFF)
 
 option(CML_BUILD_MOCKS
 "Build a library of mocked CML and Trick functionality. Users can set this \
@@ -91,18 +91,11 @@ add_subdirectory(utility)
 if (CML_BUILD_UNIT_TESTS)
     enable_testing()
 
-    # Build a TRICK_BUILD=0 libjeod from the JEOD sources (JEOD's test-harness
-    # memory manager, no Trick memory manager) and link the JEOD::JEOD interface
-    # against it. Combined with CML being compiled without TRICK_VER for unit
-    # tests (see add_cml_library), this makes every unit-test consumer -- test
-    # executables, cml_mocks, the CML libraries -- both compile and link against
-    # the test-harness flavor of JEOD. CML no longer uses a prebuilt
-    # TRICK_BUILD=1 libjeod anywhere in the CMake build.
-    #
-    # This must come after add_subdirectory(utility) above, which defines the
-    # cml::trick_unit_testing_libs target that the unit-test libjeod links.
+    # Build the unit testing version of libjeod.a. Specify it as a dependency of
+    # JEOD Core so any unit test executable which depends on JEOD also links against
+    # the unit test libjeod.a.
     include(AddJEODUnitTestLibrary)
-    set_property(TARGET jeod PROPERTY INTERFACE_LINK_LIBRARIES cml::jeod_unit_test)
+    set_property(TARGET jeod_core PROPERTY INTERFACE_LINK_LIBRARIES cml::jeod_unit_test)
 endif()
 
 # ---------------------------------------------------------------------------- #
@@ -125,10 +118,8 @@ add_library(cml::cml_shared ALIAS cml_shared)
 set_target_properties(cml_shared PROPERTIES OUTPUT_NAME cml)
 
 # When building unit tests we additionally assemble libcml_unit_test: the same CML
-# sources, but compiled against JEOD's test-harness memory manager (see
-# add_cml_library). The unit tests link this instead of the main libcml so that
-# both the compiled flavor and the linked libjeod are the test harness. The main
-# libcml above is still built (Trick-flavored) for installation and the Trick sims.
+# sources, but compiled without TRICK_VER defined and linked against the unit test
+# version of libjeod.a.
 if (CML_BUILD_UNIT_TESTS)
     add_library(cml_unit_test SHARED)
     add_library(cml::cml_unit_test ALIAS cml_unit_test)
@@ -176,60 +167,23 @@ endforeach()
 
 # Set library dependencies for libcml. This is mostly for unit test executables
 # that rely on libcml.
-target_link_libraries(cml_static
-    PUBLIC
-        LibXml2::LibXml2
-    INTERFACE
-        $<$<BOOL:${CML_USE_SANITIZERS}>:-fsanitize=address,undefined>
-    PRIVATE
-        $<$<BOOL:${CML_CODE_COVERAGE}>:--coverage>
-)
-target_link_libraries(cml_shared
-    PUBLIC
-        LibXml2::LibXml2
-        $<$<BOOL:${CML_USE_SANITIZERS}>:-fsanitize=address,undefined>
-    PRIVATE
-        $<$<BOOL:${CML_CODE_COVERAGE}>:--coverage>
-)
+set(_cml_libs cml_static cml_shared)
+if (CML_BUILD_UNIT_TESTS)
+    list(APPEND _cml_libs cml_unit_test)
+endif()
 
-# Set include directories for libcml. This is mostly for unit test executables
-# that rely on libcml.
-target_include_directories(cml_shared
-    INTERFACE
-        ${cml_SOURCE_DIR}/..
-)
-target_include_directories(cml_static
-    INTERFACE
-        ${cml_SOURCE_DIR}/..
-)
-
-# libcml_unit_test gets the same treatment as the main shared library. Its jeod
-# symbols are left undefined here and resolved against the TRICK_BUILD=0 libjeod
-# when the unit-test executables link against it.
-if (TARGET cml_unit_test)
-    target_link_libraries(cml_unit_test
+foreach(_lib IN LISTS _cml_libs)
+    target_link_libraries(${_lib}
         PUBLIC
             LibXml2::LibXml2
             $<$<BOOL:${CML_USE_SANITIZERS}>:-fsanitize=address,undefined>
         PRIVATE
             $<$<BOOL:${CML_CODE_COVERAGE}>:--coverage>
     )
-    target_include_directories(cml_unit_test
-        INTERFACE
-            ${cml_SOURCE_DIR}/..
+    target_include_directories(${_lib}
+        INTERFACE ${cml_SOURCE_DIR}/..
     )
-endif()
-
-# The mocks link a libcml only to inherit its include paths. When unit tests are
-# enabled, use the unit-test flavor so the Trick-flavored libcml never lands on a
-# test executable's link line; otherwise fall back to the main library.
-if (TARGET cml_mocks)
-    if (TARGET cml_unit_test)
-        target_link_libraries(cml_mocks PRIVATE cml::cml_unit_test)
-    else()
-        target_link_libraries(cml_mocks PRIVATE cml::cml_shared)
-    endif()
-endif()
+endforeach()
 
 # ---------------------------------------------------------------------------- #
 # Create Trickification target                                                 #

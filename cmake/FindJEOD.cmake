@@ -21,14 +21,14 @@
 #     JEOD_HOME : the JEOD root directory
 #
 # Additionally, the following target is created that specifies JEOD include
-# paths and libraries to link against:
+# paths and compile definitions:
 #
-#     JEOD::JEOD
+#     JEOD::Core
 #
 # When using find_package(JEOD COMPONENTS ...), the following components are
 # possible:
 #
-#     Core    : The core JEOD repository
+#     Core : The core JEOD repository
 #
 # We search the following locations for JEOD, in order:
 #     1. Using the JEOD_HOME environment variable
@@ -37,8 +37,8 @@
 
 set(JEOD_Core_FOUND FALSE)
 
-add_library(jeod INTERFACE)
-add_library(JEOD::JEOD ALIAS jeod)
+add_library(jeod_core INTERFACE)
+add_library(JEOD::Core ALIAS jeod_core)
 
 find_path(JEOD_HOME
     NAMES README_jeod
@@ -55,7 +55,7 @@ if (JEOD_HOME)
 
     # Add include paths for anything that depends on JEOD, and mark those as
     # system paths so we don't get any compiler or linter warnings from them.
-    target_include_directories(jeod SYSTEM
+    target_include_directories(jeod_core SYSTEM
         INTERFACE
             ${JEOD_HOME}/models
 
@@ -63,7 +63,7 @@ if (JEOD_HOME)
             ${JEOD_HOME}/..
     )
 
-    target_compile_definitions(jeod
+    target_compile_definitions(jeod_core
         INTERFACE
             JEOD_UNIT_TEST
     )
@@ -94,14 +94,6 @@ if (JEOD_HOME)
             set(JEOD_VERSION "${JEOD_VERSION_MAJOR}.${JEOD_VERSION_MINOR}.${JEOD_VERSION_PATCH}")
         endif()
     endif()
-
-    # NOTE: CML deliberately does NOT link against a prebuilt libjeod here. The
-    # prebuilt library is compiled with TRICK_BUILD=1 and references Trick's
-    # memory manager, which is unusable in unit tests. For unit tests, CML builds
-    # its own TRICK_BUILD=0 libjeod from these JEOD sources (see
-    # cmake/AddJEODUnitTestLibrary.cmake) and links JEOD::JEOD against it. For
-    # non-test builds, JEOD::JEOD provides include paths only; jeod symbols are
-    # left undefined and resolved downstream (e.g. by Trick verification sims).
 else()
     set(_FAILURE_REASON "Could not find JEOD on your system!")
 endif()

@@ -55,7 +55,7 @@ function(add_cml_tests)
             cml::trick_unit_testing_libs
             cml::cml_unit_test
             Trick::Core
-            JEOD::JEOD
+            JEOD::Core
             GTest::gtest_main
             GTest::gmock_main
             $<$<BOOL:${CML_CODE_COVERAGE}>:--coverage>

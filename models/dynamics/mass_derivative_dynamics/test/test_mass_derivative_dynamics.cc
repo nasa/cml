@@ -12,18 +12,20 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 #include "../include/mass_derivative_dynamics.hh"
+
 #include "jeod/models/dynamics/dyn_body/include/dyn_body.hh"
 #include "jeod/models/dynamics/dyn_body/verif/mock/dyn_body_mock.hh"
 #include "jeod/models/dynamics/mass/include/mass_properties.hh"
 #include "jeod/models/utils/math/include/vector3.hh"
 #include "jeod/models/utils/message/verif/mock/message_handler_mock.hh"
 #include "mocks/cml/cml_message_mock.hh"
+
 #include <array>
 #include <cstddef>
 #include <gmock/gmock.h>
 #include <gtest/gtest.h>
-#include <ostream>
 #include <memory>
+#include <ostream>
 #include <string>
 
 namespace {
