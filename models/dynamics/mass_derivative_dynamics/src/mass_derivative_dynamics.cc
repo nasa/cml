@@ -140,9 +140,6 @@ MassDerivativeDynamics::set_include_velocity_effect( bool flag)
   // accepting the instruction; leave without effecting the change if it is not.
   if (flag && !include_velocity_effect) {
     if (!body.is_root_body()) {
-      // NOTE -- this block is not covered in regression verifs, it has been
-      // executed manually by modifying the return value of is_root_body() in
-      // gdb.
       CMLMessage::error(
         __FILE__,__LINE__,"Invalid application of pseudo_dv\n",
         "The pseudo_dv term can only be applied to a root body.\n"

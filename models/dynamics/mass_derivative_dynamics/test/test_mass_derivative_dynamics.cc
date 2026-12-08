@@ -12,9 +12,9 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 #include "../include/mass_derivative_dynamics.hh"
+#include "jeod/models/dynamics/dyn_body/include/dyn_body.hh"
 #include "jeod/models/dynamics/dyn_body/verif/mock/dyn_body_mock.hh"
 #include "jeod/models/dynamics/mass/include/mass_properties.hh"
-#include "jeod/models/utils/math/include/matrix3x3.hh"
 #include "jeod/models/utils/math/include/vector3.hh"
 #include "jeod/models/utils/message/verif/mock/message_handler_mock.hh"
 #include "mocks/cml/cml_message_mock.hh"
@@ -28,14 +28,26 @@
 
 namespace {
 
+// Allows us to manipulate the internals of a DynBody for testing purposes.
+class FriendlyMockDynBody : public MockDynBody {
+public:
+    // Mocks an attachment.
+    void set_dyn_parent(jeod::DynBody* parent) {
+        dyn_parent = parent;
+    }
+    // Clears an attachment. If we don't do this, we'd get a segfault in JEOD as it
+    // attempts to find the attachment in the mass link tree.
+    ~FriendlyMockDynBody() override {dyn_parent = nullptr;}
+};
+
 // Driver class which contains common setup variables and logic.
 class MassDerivativeDynamicsUnitTest : public testing::Test {
 public:
     // Mocks
     MockMessageHandler jeod_message_handler;
-    std::unique_ptr<MockDynBody> dyn_body;
+    std::unique_ptr<FriendlyMockDynBody> dyn_body;
 
-    // Configuration variables
+    // Common configuration variables
     double inertia[3][3] {{1.0, 0.0, 0.0}, {0.0, 1.0, 0.0}, {0.0, 0.0, 1.0}};
     double r_nozzle[3] {10.0, 0.0, 0.0};
     double r_propellant[3] {1.0, 0.0, 0.0};
@@ -46,11 +58,9 @@ public:
 
 protected:
     void SetUp() override {
+        // We're not interested in any of the JEOD message handler warnings.
         EXPECT_CALL(jeod_message_handler, process_message).Times(testing::AnyNumber());
-        dyn_body = std::make_unique<MockDynBody>();
-        jeod::Vector3::initialize(dyn_body->mass.composite_properties.position);
-        jeod::Matrix3x3::identity(dyn_body->mass.composite_properties.T_parent_this);
-        jeod::Vector3::unit(2, dyn_body->composite_body.state.rot.ang_vel_this);
+        dyn_body = std::make_unique<FriendlyMockDynBody>();
     }
 };
 
@@ -75,6 +85,27 @@ TEST_F(MassDerivativeDynamicsUnitTest, InvalidConstruction) {
     const MassDerivativeDynamics test3(time, propellant_mass, inertia, nullptr, nullptr, *dyn_body);
 }
 
+// Test attempting to enable velocity effects while the vehicle DynBody is not the root body.
+TEST_F(MassDerivativeDynamicsUnitTest, IncludeVelocityEffectNotRootBody) {
+    using testing::_;
+    using testing::HasSubstr;
+
+    testing::StrictMock<CMLMessage::Mock> cml_message_mock;
+    const jeod::MassProperties propellant_mass_props {};
+
+    MassDerivativeDynamics article(time, propellant_mass_props, r_nozzle, *dyn_body);
+
+    // Create a dummy parent body and attach our vehicle as its child.
+    FriendlyMockDynBody parent_body;
+    dyn_body->set_dyn_parent(&parent_body);
+    EXPECT_FALSE(dyn_body->is_root_body());
+
+    // A non-root body can't have a pseudo-dv term.
+    EXPECT_CALL(cml_message_mock,
+        publish(CMLMessage::Error, _, _, HasSubstr("This not a root-body so pseudo_dv will not be applied")));
+    article.set_include_velocity_effect(true);
+}
+
 /*---------------------------------------------------------------------------------------------
  * Scenario sweeps
  *
@@ -90,8 +121,8 @@ struct SweepStep {
     std::array<double, 3> expected_pseudo_force;
 };
 
-// Fully parameterized scenario.
-struct UpdateScenario {
+// Fully parameterized scenario with inputs and expected outputs.
+struct Scenario {
     std::string name;
     std::array<double, 3> initial_ang_vel {0.0, 0.0, 1.0};
     std::array<double, 3> r_nozzle {10.0, 0.0, 0.0};
@@ -100,20 +131,20 @@ struct UpdateScenario {
 };
 
 // Teach gtest how to print the scenario.
-void PrintTo(const UpdateScenario& scenario, std::ostream* os) {
+[[maybe_unused]] void PrintTo(const Scenario& scenario, std::ostream* os) {
     *os << scenario.name;
 }
 
 class MassDerivativeDynamicsSweepTest :
     public MassDerivativeDynamicsUnitTest,
-    public testing::WithParamInterface<UpdateScenario> {};
+    public testing::WithParamInterface<Scenario> {};
 
 // Logic which runs each test.
 TEST_P(MassDerivativeDynamicsSweepTest, Update) {
     using testing::DoubleNear;
     using testing::Pointwise;
 
-    const UpdateScenario& scenario = GetParam();
+    const Scenario& scenario = GetParam();
     mass = scenario.initial_mass;
     jeod::Vector3::copy(scenario.initial_ang_vel.data(), dyn_body->composite_body.state.rot.ang_vel_this);
     jeod::Vector3::copy(scenario.r_nozzle.data(), r_nozzle);
@@ -126,16 +157,21 @@ TEST_P(MassDerivativeDynamicsSweepTest, Update) {
         time += 1.0;
         mass = step.mass;
         article.update();
-        EXPECT_THAT(step.expected_pseudo_torque, Pointwise(DoubleNear(1e-12), article.pseudo_torque));
-        EXPECT_THAT(step.expected_pseudo_force, Pointwise(DoubleNear(1e-12), article.pseudo_force));
+
+        // Floating point comparison tolerance.
+        constexpr double tolerance = 1e-12;
+
+        EXPECT_THAT(step.expected_pseudo_torque, Pointwise(DoubleNear(tolerance), article.pseudo_torque));
+        EXPECT_THAT(step.expected_pseudo_force, Pointwise(DoubleNear(tolerance), article.pseudo_force));
     }
 }
 
-UpdateScenario make_scenario(const std::size_t scenario_index) {
+// Define the test scenarios. Return the requested scenario by index.
+Scenario make_scenario(const std::size_t scenario_index) {
     std::array<double, num_cycles> mass {};
     std::array<std::array<double, 3>, num_cycles> expected_pseudo_force {};
     std::array<std::array<double, 3>, num_cycles> expected_pseudo_torque {};
-    UpdateScenario scenario;
+    Scenario scenario;
 
     switch (scenario_index) {
         // This run tests the effect of releasing the mass along the x-axis while it is
@@ -424,7 +460,7 @@ UpdateScenario make_scenario(const std::size_t scenario_index) {
 
 // Define the sweep tests.
 INSTANTIATE_TEST_SUITE_P(
-    UpdateScenarios,
+    UpdateSuite,
     MassDerivativeDynamicsSweepTest,
     testing::Values(
         make_scenario(1),
@@ -436,7 +472,7 @@ INSTANTIATE_TEST_SUITE_P(
         make_scenario(7),
         make_scenario(8)
     ),
-    [](const testing::TestParamInfo<UpdateScenario>& test_info) {
+    [](const testing::TestParamInfo<Scenario>& test_info) {
         return test_info.param.name;
     });
 
