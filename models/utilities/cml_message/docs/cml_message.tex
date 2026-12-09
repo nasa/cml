@@ -63,7 +63,7 @@ data beyond the publishing of this error message is suspect.
 Typically, the code has logic to bypass the problem but users should be aware
 of the potential for data invalidation, and should fix the situation /
 configuration.
-\item Status represents a message sent to the screen to inform the user of some activity 
+\item Status represents a message sent to the screen to inform the user of some activity
 with abbreviated logs. The line and file are not provided in this case.
 \item Inform represents a message sent to the screen to inform the user of some
 activity within the simulation. This does not mean there has been an adverse
@@ -78,15 +78,15 @@ actually get published.
 The CML Message Publishing model has the following requirements:
 \begin{enumerate}
 \item Reports shall be generated with sufficient speed to avoid
-      adversely affecting simulation performance or real time operations. 
-\item Reports shall include: 
+      adversely affecting simulation performance or real time operations.
+\item Reports shall include:
   \begin{enumerate}
   \item a message significance/priority classification
-        (e.g. critical fault, error, warning, etc.); 
+        (e.g. critical fault, error, warning, etc.);
   \item a timestamp indicating a reproduceable clock value
-        (e.g. Dynamic-time) at which they were generated; 
+        (e.g. Dynamic-time) at which they were generated;
   \item location information on the source of the message,
-        including the file name and line number; 
+        including the file name and line number;
   \end{enumerate}
 \item The simulation shall provide a mechanism to block messages below a
       user-settable priority threshold.
@@ -112,7 +112,7 @@ message: \textit{CMLMessage::publish(...)}. It takes the following arguments:
 \item Any number of output-streamable arguments of any data type for which \textit{std::ostringstream::operator<<} is defined
 \end{itemize}
 
-The model also provides interface methods that effectively alias this 
+The model also provides interface methods that effectively alias this
 common method and support omission of the first argument:
 \begin{itemize}
 \item \textit{CMLMessage::fail(...)} calls
@@ -137,11 +137,44 @@ This model also provides a helper method \textit{CMLMessage::printf\_fmt} to pri
 outputs formatted like a printf statement. This method is not associated with any specific
 message type.
 
+\subsection {Tracking Messages}
+For simulations being actively monitored, the messages are posted to
+standard-out (stdout), with different message levels color-coded to identify
+severity.
+
+For simulations not being actively monitored -- such as Monte-Carlo sets --
+publishing messages to stdout is not particularly useful becausae they will not
+be seen.
+For Trick simulations, a \textit{Fail}-level message will terminate the
+simulation, and
+this will be observable in the Monte-Carlo metrics: \textit{n} runs
+executed but not all completed successfully. For non-Trick simulations,
+and for messages of less severity, the stdout-directed messages will be lost.
+
+The model provides a tracking system
+(\textit{ CMLMessage::message\_count})
+that counts the number of each type of
+message issued within a single execution. Recording these values at simulation
+shutdown can provide useful metrics on the reliability of data outputs.
+
+Example: An \textit{Error}-level message indicates that a significant error was
+encountered, and while the simulation was able to recover sufficiently to
+continue, the resulting data may be invalid. Recording the number of
+\textit{Error}-level messages issued with each run allows for the easy
+identification of runs that may need further evaluation.
+
+The model does not retain a record of the messages, but just the count of
+messages issued does
+support the quick identification of any problematic test cases, and those test
+cases can be re-run with active monitoring to see the source of the messages.
+
 \section {Termination}
 The method \textit{terminate(...)} is called internally when a message is
-published with Fail (critical fault) level. For Trick-based simulations, this
-results in a shutdown of the simulation. When including the model from a non-Trick
-context, an additional message is printed informing the user that a shutdown would have
+published with \textit{Fail}-level (critical fault).
+For Trick-based simulations, this results in a shutdown of the simulation.
+
+When including the model from a non-Trick environment, an additional message is
+printed informing the user that a shutdown would have
 occurred, but execution will continue.
 
 \chapter {User's Guide}
@@ -220,7 +253,7 @@ The verification simulation includes the following code:
 The \textit{CMLMessage::printf\_fmt(std::string format, Args... args)} can be used
 to print a formatted string. Typical use is as follows:
 \begin{codeC}
-      CMLMessage::printf_fmt("%12.6g  %14.12g  %18.12E  %15.3f   %6d", 
+      CMLMessage::printf_fmt("%12.6g  %14.12g  %18.12E  %15.3f   %6d",
                                     x,       x,       x,      x,     ii);
 \end{codeC}
 
@@ -328,7 +361,7 @@ The verification simulation has one main run which allows for a visual inspectio
 outputs at each publishing level.
 
 For the main run, \textit{RUN\_test}, on each of the 5 timesteps a "sample model" sends the
-same 5 messages to the Message Publisher, one message for each category except for critical failure (Fail). 
+same 5 messages to the Message Publisher, one message for each category except for critical failure (Fail).
 
 The publishing threshold is gradually made more inclusive:
 \begin{itemize}
@@ -361,9 +394,9 @@ The last round of outputs is shown in Figure \ref{fig:verif_output}.
 One of the requirements addresses the need for the message publisher to
 process sufficiently quickly to avoid impacting simulation speed.
 
-The run 
+The run
 \textit{RUN\_speed\_test} simply processes through a for loop, sending an
-error message 10,000 times. This processes all messages in 
+error message 10,000 times. This processes all messages in
 approximately 3 seconds per the linux \textit{time} utility. This
 satisfactorily meets the requirement; it is not expected that any simulation
 would be producing that many messages.
