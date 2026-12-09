@@ -1,3 +1,17 @@
+// Copyright 2026 National Aeronautics and Space Administration
+//
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//     http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+
 /******************************** TRICK HEADER **********************************
 PURPOSE:
    (Defines the class that is used for computing relative states during separation.)
@@ -90,16 +104,48 @@ class SeparationState : public SubscriptionBase
 
    void initialize( jeod::RefFrame     & source_frame,
                     jeod::BodyRefFrame & subject_frame);
+
+   // Note: kludgy way to get around having an optional 3rd argument.
+   // See issue #169
+   void initialize( jeod::DynBody      & source_body,
+                    jeod::BodyRefFrame & subject_frame)
+   {
+     initialize(source_body, subject_frame, "");
+   }
    void initialize( jeod::DynBody      & source_body,
                     jeod::BodyRefFrame & subject_frame,
-                    const std::string  & source_name = "");
+                    const std::string  & source_name);
+
+   // Note: kludgy way to get around having an optional 3rd argument.
+   // See issue #169
+   void initialize( jeod::RefFrame     & source_frame,
+                    jeod::DynBody      & subject_body)
+   {
+     initialize(source_frame, subject_body, "");
+   }
    void initialize( jeod::RefFrame     & source_frame,
                     jeod::DynBody      & subject_body,
-                    const std::string  & subject_name = "");
+                    const std::string  & subject_name);
+
+
+   // Note: kludgy way to get around having an optional 3rd and 4th argument.
+   // See issue #169
+   void initialize( jeod::DynBody      & source_body,
+                    jeod::DynBody      & subject_body)
+   {
+     initialize(source_body, subject_body, "", "");
+   }
    void initialize( jeod::DynBody      & source_body,
                     jeod::DynBody      & subject_body,
-                    const std::string  & source_name = "",
-                    const std::string  & subject_name = "");
+                    const std::string  & source_name)
+   {
+     initialize(source_body, subject_body, source_name, "");
+   }
+   void initialize( jeod::DynBody      & source_body,
+                    jeod::DynBody      & subject_body,
+                    const std::string  & source_name,
+                    const std::string  & subject_name);
+
    virtual void update( );
    jeod::RefFrame* get_source() {return source;}
    jeod::BodyRefFrame* get_subject() {return subject;}

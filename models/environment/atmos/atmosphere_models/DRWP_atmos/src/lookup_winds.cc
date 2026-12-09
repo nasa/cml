@@ -1,3 +1,17 @@
+// Copyright 2026 National Aeronautics and Space Administration
+//
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//     http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+
 /*********************************************************************************
 PURPOSE:
     (Doppler Radar Wind Pairs model using CML table interpolation routines)
@@ -20,8 +34,9 @@ PROGRAMMERS:
 #include <vector>
 #include <cstdint>
 #include <fstream>
+#include <algorithm>
 //#include <cstring> // strerror
-//#include <iostream>
+#include <iostream>
 
 #include "../include/lookup_winds.hh"
 #include "cml/models/utilities/cml_message/include/cml_message.hh"
@@ -657,6 +672,18 @@ LookupAtmosWinds::compute_average_wind(
 {
   compute_average_wind( table_index, false, min_alt, max_alt);
 }
+
+/****************************************************************************/
+void
+LookupAtmosWinds::compute_average_wind_interp(
+    double min_alt,
+    double max_alt,
+    double step_alt)
+{
+  const size_t target_index = (active)? current_index : 0;
+  compute_average_wind_interp( target_index, min_alt, max_alt, step_alt);
+}
+
 /****************************************************************************/
 void
 LookupAtmosWinds::compute_average_wind(
@@ -677,6 +704,21 @@ LookupAtmosWinds::compute_average_wind(
   jeod::Vector3::initialize(average_wind);
   DRWPTableLookup & table_ = TableLookup_array[table_index];
   size_t num_alts = 0;
+
+  //Need to activate the current table if different from the one active in the sim
+  const bool was_active = table_.is_active();
+  if(!was_active) {
+    if (!table_.verified) {
+      table_.verify(true);
+    } else  {
+      table_.subscribe();
+    }
+  }
+
+  if (!table_.initialized_with_vertical_component) {
+    w = 0.0;
+  }
+  
   // accessing the winds data directly is challenging, so just run the update.
   if ( full_domain) {
     for (double const & altitude_ : table_.independent->data) {
@@ -723,9 +765,101 @@ LookupAtmosWinds::compute_average_wind(
     // that is not the current altitude. If the model is currently active, that
     // might cause some problems with data logging.
     // Reset model outputs to current table and altitude.
+
+    if (!was_active) {
+      table_.unsubscribe(); // Deactivate the current table if it was not active before
+    }
+
     if (active) {
       update(original_altitude);
     }
+  }
+
+
+}
+
+/****************************************************************************/
+void
+LookupAtmosWinds::compute_average_wind_interp(
+    size_t table_index,
+    double min_alt,
+    double max_alt,
+    double step_alt)
+{
+  if (table_index >= number_of_datasets) {
+    message::error( __FILE__,__LINE__,
+      "Error computing average wind velocity for profile at index ",
+      table_index, ".\nThis index has not been populated with data.\n"
+      "Aborting computation.\n");
+    return;
+  }
+
+  const double original_altitude = altitude;
+  jeod::Vector3::initialize(average_wind);
+  DRWPTableLookup & table_ = TableLookup_array[table_index];
+
+  //Need to activate the current table if different from the one active in the sim
+  const bool was_active = table_.is_active();
+  if(!was_active) {
+    if (!table_.verified) {
+      table_.verify(true);
+    } else  {
+      table_.subscribe();
+    }
+  }
+
+  if (!table_.initialized_with_vertical_component) {
+    w = 0.0;
+  }
+
+  // Table logic to maintain bounds of operated on
+  // altitude array within available domain
+  const double table_end1 = table_.independent->data.front();
+  const double table_end2 = table_.independent->data.back();
+  const double table_min = std::min(table_end1, table_end2);
+  const double table_max = std::max(table_end1, table_end2);
+  const double min_alt_ = std::max(table_min, min_alt);
+  const double max_alt_ = std::min(table_max, max_alt);
+
+  if (min_alt_ > max_alt_) {
+    message::error( __FILE__,__LINE__,
+      "Error computing average wind velocity within specified bounds\n",
+      "No altitude data found in between 'min_alt' (", min_alt,
+      ")\nand 'max_alt' (", max_alt, ") for given DRWP Binary file.");
+    // Leave average at zero-vector
+    return;
+  }
+
+  if (step_alt <= 0.0) {
+    message::error( __FILE__,__LINE__,
+      "Error computing average wind velocity within specified bounds\n",
+      "Altitude step invalid (", step_alt, ") for given DRWP Binary file.");
+    // Leave average at zero-vector
+    return;
+  }
+
+  const auto num_alts = static_cast<size_t>((max_alt_ - min_alt_) / step_alt + 1);
+  for (size_t alt = 0; alt < num_alts; ++alt) {
+    altitude = min_alt_ + static_cast<double>(alt) * step_alt;
+    table_.update();
+    calculate_wind_mag_dir();
+    jeod::Vector3::incr( wind_velocity_tc,
+                         average_wind);
+  }
+
+  jeod::Vector3::scale( (1.0/static_cast<double>(num_alts)),
+                        average_wind);
+  // We just populated the model's output data with values from an altitude
+  // that is not the current altitude. If the model is currently active, that
+  // might cause some problems with data logging.
+  // Reset model outputs to current table and altitude.
+
+  if (!was_active) {
+    table_.unsubscribe(); // Deactivate the current table if it was not active before
+  }
+
+  if (active) {
+    update(original_altitude);
   }
 }
 
@@ -778,6 +912,7 @@ void LookupAtmosWinds::calculate_wind_mag_dir()
   wind_velocity_tc[0] = v;
   wind_velocity_tc[1] = u;
   wind_velocity_tc[2] = -w;
+
 }
 
 /*****************************************************************************

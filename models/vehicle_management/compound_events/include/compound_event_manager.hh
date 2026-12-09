@@ -1,3 +1,17 @@
+// Copyright 2026 National Aeronautics and Space Administration
+//
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//     http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+
 /*******************************TRICK HEADER******************************
 PURPOSE: (Manage the advanced compound-events)
 
@@ -85,11 +99,20 @@ class CompoundEventsManager : public VehicleEventsManager
   void set_trigger_delay_offset(WatchValuesBaseCore & trigger, double ref);
   void set_trigger_delay_offset(const std::string & name, double ref);
 
+  // Note: kludgy way to get around having an optional 3rd argument.
+  // See issue #172
+  template <typename T>
+  EventTrigger<T>& create_trigger(const T & var,
+                                  T         ref,
+                                  EventTriggerBase::TriggerCondition comparison)
+  {
+    return create_trigger<T>(var, ref, comparison, "");
+  }
   template <typename T>
   EventTrigger<T>& create_trigger(const T & var,
                                   T         ref,
                                   EventTriggerBase::TriggerCondition comparison,
-                                  std::string name = "")
+                                  std::string name)
   {
     auto * new_trigger = new EventTrigger<T>(time);
     allocated_triggers.push_back( new_trigger);
@@ -101,11 +124,20 @@ class CompoundEventsManager : public VehicleEventsManager
     return *new_trigger;
   }
 
+  // Note: kludgy way to get around having an optional 3rd argument.
+  // See issue #172
+  template <typename T>
+  EventTrigger<T>& create_trigger(const T & var,
+                                  const T * ref,
+                                  EventTriggerBase::TriggerCondition comparison)
+  {
+    return create_trigger<T>(var, ref, comparison, "");
+  }
   template <typename T>
   EventTrigger<T>& create_trigger(const T & var,
                                   const T * ref,
                                   EventTriggerBase::TriggerCondition comparison,
-                                  std::string name = "")
+                                  std::string name)
   {
     auto * new_trigger = new EventTrigger<T>(time);
     allocated_triggers.push_back( new_trigger);
@@ -117,11 +149,20 @@ class CompoundEventsManager : public VehicleEventsManager
     return *new_trigger;
   }
 
+  // Note: kludgy way to get around having an optional 3rd argument.
+  // See issue #172
+  template <typename T>
+  EventTrigger<T>& create_trigger(const std::string& var_name,
+                                  T ref,
+                                  EventTriggerBase::TriggerCondition comparison)
+  {
+    return create_trigger<T>(var_name, ref, comparison, "");
+  }
   template <typename T>
   EventTrigger<T>& create_trigger(const std::string& var_name,
                                   T ref,
                                   EventTriggerBase::TriggerCondition comparison,
-                                  const std::string & name = "")
+                                  const std::string & name)
   {
     T* var = address_from_name(var_name, ref);
     if (var != nullptr) {
@@ -134,11 +175,20 @@ class CompoundEventsManager : public VehicleEventsManager
     }
   }
 
+  // Note: kludgy way to get around having an optional 3rd argument.
+  // See issue #172
+  template <typename T>
+  EventTrigger<T>& create_trigger(const std::string& var_name,
+                                  T * ref,
+                                  EventTriggerBase::TriggerCondition comparison)
+  {
+    return create_trigger<T>(var_name, ref, comparison, "");
+  }
   template <typename T>
   EventTrigger<T>& create_trigger(const std::string& var_name,
                                   T * ref,
                                   EventTriggerBase::TriggerCondition comparison,
-                                  const std::string & name = "")
+                                  const std::string & name)
    {
     T* var = address_from_name(var_name, *ref);
     if (var != nullptr) {
@@ -151,11 +201,20 @@ class CompoundEventsManager : public VehicleEventsManager
     }
   }
 
+  // Note: kludgy way to get around having an optional 3rd argument.
+  // See issue #172
+  template <typename T>
+  WatchValuesBase<T>& create_trigger(const T & var,
+                                  T         ref,
+                                  WatchValuesBaseCore::Direction direction)
+  {
+    return create_trigger<T>(var, ref, direction, "");
+  }
   template <typename T>
   WatchValuesBase<T>& create_trigger( const T & var,
                                       T         ref,
                                       WatchValuesBaseCore::Direction direction,
-                                      std::string name = "")
+                                      std::string name)
   {
     auto * new_trigger = new WatchValuesBase<T>();
     allocated_triggers.push_back( new_trigger);
@@ -167,11 +226,20 @@ class CompoundEventsManager : public VehicleEventsManager
     return *new_trigger;
   }
 
+  // Note: kludgy way to get around having an optional 3rd argument.
+  // See issue #172
+  template <typename T>
+  WatchValuesBase<T>& create_trigger(const T & var,
+                                  const T * ref,
+                                  WatchValuesBaseCore::Direction direction)
+  {
+    return create_trigger<T>(var, ref, direction, "");
+  }
   template <typename T>
   WatchValuesBase<T>& create_trigger( const T & var,
                                       const T * ref,
                                       WatchValuesBaseCore::Direction direction,
-                                      std::string name = "")
+                                      std::string name)
   {
     auto * new_trigger = new WatchValuesBase<T>();
     allocated_triggers.push_back( new_trigger);
