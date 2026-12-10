@@ -1,0 +1,89 @@
+% Usage:
+% In your .tex file, include the line "\usepackage{paul_tol_colours}"
+% Whenever a color is needed, use "tol [scheme] [color]". For example,
+% \tikz \draw[color=tol bright blue] (0, 0) -- (1, 0);
+% If the name of the scheme is included in the name of the color,
+% the scheme name is repeated
+%
+% Currently, only the "qualitative" colour schemes are implemented.
+%
+% References:
+% https://sronpersonalpages.nl/~pault/data/colourschemes.pdf
+% The above appears to have an invalid HTTPS certificate, so here are secondary sources:
+% https://github.com/Descanonge/tol_colors/blob/master/docs/technical_notes.pdf
+% https://pypi.org/project/tol-colors/
+\usepackage{xcolor}
+\definecolorset{HTML}{tol bright }{}{%
+    blue,           4477AA;%
+    cyan,           66CCEE;%
+    green,          228833;%
+    yellow,         CCBB44;%
+    red,            EE6677;%
+    purple,         AA3377;%
+    grey,           BBBBBB%
+}
+\definecolorset{HTML}{tol high-contrast }{}{%
+    white,          FFFFFF;%
+    yellow,         DDAA33;%
+    red,            BB5566;%
+    blue,           004488;%
+    black,          000000%
+}
+\definecolorset{HTML}{tol vibrant }{}{%
+    blue,           0077BB;%
+    cyan,           33BBEE;%
+    teal,           009988;%
+    orange,         EE7733;%
+    red,            CC3311;%
+    magenta,        EE3377;%
+    grey,           BBBBBB%
+}
+\definecolorset{HTML}{tol muted }{}{%
+    indigo,         332288;%
+    cyan,           88CCEE;%
+    teal,           44AA99;%
+    green,          117733;%
+    olive,          999933;%
+    sand,           DDCC77;%
+    rose,           CC6677;%
+    wine,           882255;%
+    purple,         AA4499;%
+    pale gray,      DDDDDD%
+}
+\definecolorset{HTML}{tol medium-contrast }{}{%
+    white,          FFFFFF;%
+    light yellow,   EECC66;%
+    light red,      EE99AA;%
+    light blue,     6699CC;%
+    dark yellow,    997700;%
+    dark red,       994455;%
+    dark blue,      004488;%
+    black,          000000%
+}
+\definecolorset{HTML}{tol pale }{}{%
+    blue,           BBCCEE;%
+    cyan,           CCEEFF;%
+    green,          CCDDAA;%
+    yellow,         EEEEBB;%
+    red,            FFCCCC;%
+    grey,           DDDDDD%
+}
+\definecolorset{HTML}{tol dark }{}{%
+    blue,           222255;%
+    cyan,           225555;%
+    green,          225522;%
+    yellow,         666633;%
+    red,            663333;%
+    grey,           555555%
+}
+\definecolorset{HTML}{tol light }{}{%
+    blue,           77AADD;%
+    cyan,           99DDFF;%
+    mint,           44BB99;%
+    pear,           BBCC33;%
+    olive,          AAAA00;%
+    yellow,         EEDD88;%
+    orange,         EE8866;%
+    pink,           FFAABB;%
+    pale grey,      DDDDDD%
+}

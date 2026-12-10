@@ -47,6 +47,47 @@
 #       phase:           <-- optional phase to be used for ordering runs if needed
 #       valgrind:        <-- optional string of flags passed to valgrind for this run.
 #                            If missing or empty, this run will not use valgrind
+SIM_boresight:
+  model_dir: models/dynamics/state_descriptors/boresight
+  path: models/dynamics/state_descriptors/boresight/verif/SIM_verif
+  runs:
+    RUN_axis_aligned/input.py:
+      compare:
+      - models/dynamics/state_descriptors/boresight/verif/SIM_verif/RUN_axis_aligned/log_test_data.csv
+        vs. models/dynamics/state_descriptors/boresight/verif/SIM_verif/verif_data/RUN_axis_aligned/log_test_data.csv
+    RUN_init_with_empty_point/input.py:
+      compare:
+      - models/dynamics/state_descriptors/boresight/verif/SIM_verif/RUN_init_with_empty_point/log_test_data.csv
+        vs. models/dynamics/state_descriptors/boresight/verif/SIM_verif/verif_data/RUN_init_with_empty_point/log_test_data.csv
+    RUN_init_with_frames/input.py:
+      compare:
+      - models/dynamics/state_descriptors/boresight/verif/SIM_verif/RUN_init_with_frames/log_test_data.csv
+        vs. models/dynamics/state_descriptors/boresight/verif/SIM_verif/verif_data/RUN_init_with_frames/log_test_data.csv
+    RUN_init_with_points/input.py:
+      compare:
+      - models/dynamics/state_descriptors/boresight/verif/SIM_verif/RUN_init_with_points/log_test_data.csv
+        vs. models/dynamics/state_descriptors/boresight/verif/SIM_verif/verif_data/RUN_init_with_points/log_test_data.csv
+    RUN_init_with_source_point/input.py:
+      compare:
+      - models/dynamics/state_descriptors/boresight/verif/SIM_verif/RUN_init_with_source_point/log_test_data.csv
+        vs. models/dynamics/state_descriptors/boresight/verif/SIM_verif/verif_data/RUN_init_with_source_point/log_test_data.csv
+    RUN_init_with_target_point/input.py:
+      compare:
+      - models/dynamics/state_descriptors/boresight/verif/SIM_verif/RUN_init_with_target_point/log_test_data.csv
+        vs. models/dynamics/state_descriptors/boresight/verif/SIM_verif/verif_data/RUN_init_with_target_point/log_test_data.csv
+    RUN_same_position/input.py:
+      compare:
+      - models/dynamics/state_descriptors/boresight/verif/SIM_verif/RUN_same_position/log_test_data.csv
+        vs. models/dynamics/state_descriptors/boresight/verif/SIM_verif/verif_data/RUN_same_position/log_test_data.csv
+    RUN_tgt_velocity/input.py:
+      compare:
+      - models/dynamics/state_descriptors/boresight/verif/SIM_verif/RUN_tgt_velocity/log_test_data.csv
+        vs. models/dynamics/state_descriptors/boresight/verif/SIM_verif/verif_data/RUN_tgt_velocity/log_test_data.csv
+    ERROR_invalid_index/input.py: null
+    FAIL_init_with_bad_point/input.py:
+      returns: 1
+    FAIL_invalid_initialize/input.py:
+      returns: 1
 
 SIM_01a_table_lookup_set_nominal_table_interp_cpp:
   model_dir: models/utilities/table_interp_cpp

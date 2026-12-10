@@ -1,0 +1,160 @@
+// Copyright 2026 National Aeronautics and Space Administration
+//
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//     http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+
+/*#####################TRICK HEADER#############################################
+
+PURPOSE:
+  (Verify the capabilities of the Boresight model)
+
+AUTHOR:
+   (
+    ((Hirad Mirhashemi) (OSR) (June 2025) (ANTARES V&V))
+   )
+
+##############################################################################*/
+
+// Include the default system classes:
+#include "default_priority_settings.sm"
+#include "sim_objects/default_trick_sys.sm"
+#include "jeod_sys.sm"
+#define DYNAMICS 1.0 // for Time S-module
+
+#include "time_dyntime_only.sm"
+#include "dynamics_init_only.sm"
+
+// Include headers for supporting objects
+##include "jeod/models/dynamics/dyn_body/include/dyn_body.hh"
+##include "jeod/models/dynamics/body_action/include/dyn_body_init_trans_state.hh"
+##include "jeod/models/dynamics/body_action/include/dyn_body_init_rot_state.hh"
+##include "jeod/models/dynamics/body_action/include/mass_body_init.hh"
+##include "cml/models/tools/unit_test/models/include/unit_test.hh"
+
+// include header for class being tested
+##include "../../include/boresight.hh"
+
+class BoresightUnitSimObject: public Trick::SimObject {
+ protected:
+  jeod::DynManager & dyn_manager;
+
+ public:
+  // Framework
+  UnitTestFramework framework;
+
+  enum InitOption {
+    INIT_WITH_FRAMES,
+    INIT_WITH_SOURCE_POINT,
+    INIT_WITH_TARGET_POINT,
+    INIT_WITH_EMPTY_POINT,
+    INIT_WITH_POINTS,
+    INIT_DEFAULT
+  } init_option {INIT_WITH_FRAMES}; /* (1)
+    input-file options to test different initialize methods. */
+
+  Boresight::AxisIndex axis_indices[3] {Boresight::AxisIndex::X_AXIS, Boresight::AxisIndex::Y_AXIS, Boresight::AxisIndex::Z_AXIS};
+
+  // dependencies
+  jeod::DynBody                source_body;
+  jeod::MassBodyInit           source_mass_init;
+  jeod::DynBodyInitTransState  source_trans_init;
+  jeod::DynBodyInitRotState    source_rot_init;
+
+  jeod::DynBody                target_body;
+  jeod::MassBodyInit           target_mass_init;
+  jeod::DynBodyInitTransState  target_trans_init;
+  jeod::DynBodyInitRotState    target_rot_init;
+
+  // model instance
+  Boresight                boresight;
+
+  BoresightUnitSimObject( jeod::DynManager & dyn_mgr_in)
+    :
+    dyn_manager(dyn_mgr_in),
+    boresight("Example Name")
+  {
+    // Framework
+    ("initialization")   framework.initialize();
+    (1.0, "environment") framework.update();
+
+    // test-specific jobs
+    P_ENV ("initialization")  dynbodies_initialize();
+    ("initialization")  dyn_manager.perform_actions();
+    ("initialization")  boresight.assign_indices(axis_indices);
+    ("initialization")  boresight_initialize();
+    ("initialization")  boresight.subscribe();
+
+    (1.0 , "scheduled") boresight.assign_indices(axis_indices);
+    (1.0 , "scheduled") boresight.update();
+
+    // added for additional code coverage
+    ("shutdown")    boresight.assign_indices(axis_indices[0], axis_indices[1], axis_indices[2]);
+    ("shutdown")    boresight.unsubscribe();
+    ("shutdown")    boresight.get_source();
+    ("shutdown")    boresight.get_target();
+  }
+
+  protected:
+    void dynbodies_initialize() {
+      source_body.initialize_model(dyn_manager);
+      target_body.initialize_model(dyn_manager);
+    }
+
+    void boresight_initialize() {
+      switch (init_option) {
+        case INIT_WITH_FRAMES:
+          boresight.initialize( source_body.composite_body,
+                                target_body.composite_body);
+          break;
+
+        case INIT_WITH_SOURCE_POINT:
+          boresight.initialize( source_body,
+                                target_body.composite_body,
+                                "source_point");
+          break;
+
+        case INIT_WITH_TARGET_POINT:
+          boresight.initialize( source_body.composite_body,
+                                target_body,
+                                "target_point");
+          break;
+
+        case INIT_WITH_EMPTY_POINT:
+          boresight.initialize( source_body,
+                                target_body.composite_body,
+                                "");
+          break;
+
+        case INIT_WITH_POINTS:
+          boresight.initialize( source_body,
+                                target_body,
+                                "source_point",
+                                "target_point");
+          break;
+
+        case INIT_DEFAULT:
+          boresight.initialize();
+          break;
+
+        default:
+          std::cerr << "ERROR: Invalid init_option selected for BoresightUnitSimObject::boresight_initialize()" << std::endl;
+          exit(EXIT_FAILURE);
+      }
+    }
+
+    BoresightUnitSimObject (const BoresightUnitSimObject&);
+    BoresightUnitSimObject & operator = (const BoresightUnitSimObject&);
+
+};
+BoresightUnitSimObject bore(dynamics.dyn_manager);
+
+IntegLoop sim_integ_loop (DYNAMICS) dynamics;
