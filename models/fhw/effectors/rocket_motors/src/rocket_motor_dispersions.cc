@@ -31,6 +31,8 @@ PROGRAMMERS:
 
 #include "../include/rocket_motor_dispersions.hh"
 
+namespace cml {
+
 /*****************************************************************************
 apply_dispersions
 Purpose:(Disperse the position and attitude of the motor frame. The nominal
@@ -55,7 +57,7 @@ RocketMotorDispersions::apply_dispersions(
   // or responsibility for the generation of these dispersions.
 
   if (position == nullptr) {
-    CMLMessage::error(
+    message::error(
       __FILE__,__LINE__,"Invalid calling argument\n",
       "Received position vector is NULL.\n"
       "Cannot apply dispersion to a NULL vector.\n");
@@ -66,7 +68,7 @@ RocketMotorDispersions::apply_dispersions(
                  position);
 
   if (T_parent_to_motor == nullptr) {
-    CMLMessage::error(
+    message::error(
       __FILE__,__LINE__,"Invalid calling argument\n",
       "Received transformation matrix is NULL.\n"
       "Cannot apply dispersion to a NULL matrix.\n");
@@ -159,3 +161,5 @@ RocketMotorDispersions::apply_dispersions(
                                      scratch,
                                      T_parent_to_motor);
 }
+
+} // namespace cml

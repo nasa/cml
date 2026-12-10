@@ -13,7 +13,7 @@
 # limitations under the License.
 
 exec(open("RUN_1a_simple_sequence/input.py").read())
-trick.CMLMessage.set_publish_level (trick.CMLMessage.Inform)
+trick.cml.message.set_publish_level (trick.cml.message.Inform)
 print ('\n'
 '************************************************************************\n'
 'INFORM messages (x4):\n'

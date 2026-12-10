@@ -22,6 +22,8 @@ LIBRARY DEPENDENCY:
      (../src/atmosphere_exec_std.cc)
     )
 
+PYTHON_MODULE: (cml)
+
 PROGRAMMERS:
    (
     ((Gary Turner) (OSR) (May 2016) (ANTARES)
@@ -35,6 +37,8 @@ PROGRAMMERS:
 #define CML_ATMOSPHERE_EXEC_STD_HH
 
 #include "atmosphere_exec_atmos_base.hh"
+
+namespace cml {
 
 class AtmosExecOutput;
 class STD1976;
@@ -58,4 +62,7 @@ class AtmosphereExec_STD : public AtmosphereExec_AtmosBase
     bool initialize_atmos() override {return true;}
     void update_atmos() override;
 };
+
+} // namespace cml
+
 #endif

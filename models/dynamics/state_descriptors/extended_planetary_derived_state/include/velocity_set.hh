@@ -32,6 +32,8 @@ ASSUMPTIONS AND LIMITATIONS
 LIBRARY DEPENDENCIES:
    ((../src/velocity_set.cc))
 
+PYTHON_MODULE: (cml)
+
 PROGRAMMERS:
    (((Gary Turner) (OSR) (February 2015)
                       (New implementation of PlanetaryDerivedState for Antares)))
@@ -39,6 +41,8 @@ PROGRAMMERS:
 
 #ifndef CML_VELOCITY_SET_HH
 #define CML_VELOCITY_SET_HH
+
+namespace cml {
 
 /*****************************************************************************
 VelocitySet
@@ -67,4 +71,7 @@ class VelocitySet{
   void initialize(const double * vel_in);
   void update();
 };
+
+} // namespace cml
+
 #endif
