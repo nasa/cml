@@ -100,10 +100,6 @@ if (Trick_BIN_DIRECTORY)
         set(Trick_VERSION 0.0.0)
         set(Trick_VERSION_MAJOR 0)
     endif()
-    target_compile_definitions(trick_core
-        INTERFACE
-            TRICK_VER=${Trick_VERSION_MAJOR}
-    )
 
     # Determine the Trick host CPU.
     execute_process(

@@ -21,15 +21,14 @@
 #     JEOD_HOME : the JEOD root directory
 #
 # Additionally, the following target is created that specifies JEOD include
-# paths and libraries to link against:
+# paths and compile definitions:
 #
-#     JEOD::JEOD
+#     JEOD::Core
 #
 # When using find_package(JEOD COMPONENTS ...), the following components are
 # possible:
 #
-#     Core    : The core JEOD repository
-#     Library : A prebuilt libjeod
+#     Core : The core JEOD repository
 #
 # We search the following locations for JEOD, in order:
 #     1. Using the JEOD_HOME environment variable
@@ -37,10 +36,9 @@
 #     3. Looking in the externals/ directory
 
 set(JEOD_Core_FOUND FALSE)
-set(JEOD_Library_FOUND FALSE)
 
-add_library(jeod INTERFACE)
-add_library(JEOD::JEOD ALIAS jeod)
+add_library(jeod_core INTERFACE)
+add_library(JEOD::Core ALIAS jeod_core)
 
 find_path(JEOD_HOME
     NAMES README_jeod
@@ -57,7 +55,7 @@ if (JEOD_HOME)
 
     # Add include paths for anything that depends on JEOD, and mark those as
     # system paths so we don't get any compiler or linter warnings from them.
-    target_include_directories(jeod SYSTEM
+    target_include_directories(jeod_core SYSTEM
         INTERFACE
             ${JEOD_HOME}/models
 
@@ -65,7 +63,7 @@ if (JEOD_HOME)
             ${JEOD_HOME}/..
     )
 
-    target_compile_definitions(jeod
+    target_compile_definitions(jeod_core
         INTERFACE
             JEOD_UNIT_TEST
     )
@@ -95,25 +93,6 @@ if (JEOD_HOME)
         else()
             set(JEOD_VERSION "${JEOD_VERSION_MAJOR}.${JEOD_VERSION_MINOR}.${JEOD_VERSION_PATCH}")
         endif()
-    endif()
-
-    # Find libjeod.a for unit tests.
-    find_library(JEOD_LIBRARY
-        NAMES jeod
-        HINTS ${JEOD_HOME}
-        PATH_SUFFIXES lib_jeod_${Trick_HOST_CPU}
-    )
-    mark_as_advanced(JEOD_LIBRARY)
-    if (JEOD_LIBRARY)
-        # Since we found libjeod, any executable that depends on JEOD will link
-        # against it.
-        set(JEOD_Library_FOUND TRUE)
-        add_library(jeod_library STATIC IMPORTED)
-        set_target_properties(jeod_library PROPERTIES IMPORTED_LOCATION ${JEOD_LIBRARY})
-        target_link_libraries(jeod_library INTERFACE Trick::Core)
-        target_link_libraries(jeod INTERFACE jeod_library)
-    else()
-        set(_FAILURE_REASON "Could not find libjeod.a on your system!")
     endif()
 else()
     set(_FAILURE_REASON "Could not find JEOD on your system!")

@@ -114,8 +114,6 @@ add_cml_library(
         xml_helper/src/xml_helper.cc
 )
 
-target_link_libraries(cml_utilities PUBLIC LibXml2::LibXml2)
-
 include(AddCMLTests)
 add_cml_tests(
     NAME

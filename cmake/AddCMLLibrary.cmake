@@ -39,60 +39,80 @@ function(add_cml_library)
     cmake_parse_arguments(ARG "${options}" "${one_value_args}" "${multi_value_args}" ${ARGN})
 
     if(ARG_UNPARSED_ARGUMENTS)
-        message(FATAL_ERROR "Unkown arguments passed to add_cml_library: ${ARG_UNPARSED_ARGUMENTS}")
+        message(FATAL_ERROR "Unknown arguments passed to add_cml_library: ${ARG_UNPARSED_ARGUMENTS}")
     endif()
     if (NOT DEFINED ARG_NAME)
         message(FATAL_ERROR "Attempted to specify a CML library with no name")
     endif()
 
-    # Define the library and give it an alias in the cml namespace.
-    set(LIBRARY_NAME cml_${ARG_NAME})
-    add_library(${LIBRARY_NAME} STATIC)
-    add_library(cml::${ARG_NAME} ALIAS ${LIBRARY_NAME})
+    # We build two versions of each CML component library: the real, Trick-environment
+    # version and the unit test (Trick-less) version.
+    set(_cml_variants main)
+    if (CML_BUILD_UNIT_TESTS)
+        list(APPEND _cml_variants unit_test)
+    endif()
 
-    target_sources(${LIBRARY_NAME}
-        PRIVATE
-            ${ARG_SOURCES}
-        PUBLIC
-            FILE_SET HEADERS
-            BASE_DIRS ${cml_SOURCE_DIR}/..
-            FILES ${ARG_HEADERS}
-    )
+    foreach (_variant IN LISTS _cml_variants)
+        if (_variant STREQUAL "unit_test")
+            set(LIBRARY_NAME cml_${ARG_NAME}_unit_test)
+            set(ALIAS_NAME cml::${ARG_NAME}_unit_test)
+        else()
+            set(LIBRARY_NAME cml_${ARG_NAME})
+            set(ALIAS_NAME cml::${ARG_NAME})
+        endif()
 
-    # Make the Trick and JEOD include directories dependencies of this target
-    # and other downstream targets. Instrument the build for code coverage if
-    # CML_CODE_COVERAGE is true.
-    target_link_libraries(${LIBRARY_NAME}
-        PUBLIC
-            m
-            Trick::Core
-            JEOD::JEOD
-        PRIVATE
-            $<$<BOOL:${CML_CODE_COVERAGE}>:--coverage>
-            $<$<BOOL:${CML_USE_SANITIZERS}>:-fsanitize=address,undefined>
-    )
+        # Define the library and give it an alias in the cml namespace.
+        add_library(${LIBRARY_NAME} STATIC)
+        add_library(${ALIAS_NAME} ALIAS ${LIBRARY_NAME})
 
-    target_compile_features(${LIBRARY_NAME}
-        PRIVATE
-            cxx_std_17
-    )
+        target_sources(${LIBRARY_NAME}
+            PRIVATE
+                ${ARG_SOURCES}
+            PUBLIC
+                FILE_SET HEADERS
+                BASE_DIRS ${cml_SOURCE_DIR}/..
+                FILES ${ARG_HEADERS}
+        )
 
-    target_compile_definitions(${LIBRARY_NAME}
-        PRIVATE
-            _USE_MATH_DEFINES
-    )
+        # Make the Trick and JEOD include directories dependencies of this target
+        # and other downstream targets. Instrument the build for code coverage if
+        # CML_CODE_COVERAGE is true.
+        target_link_libraries(${LIBRARY_NAME}
+            PUBLIC
+                m
+                Trick::Core
+                JEOD::Core
+                LibXml2::LibXml2
+            PRIVATE
+                $<$<BOOL:${CML_CODE_COVERAGE}>:--coverage>
+                $<$<BOOL:${CML_USE_SANITIZERS}>:-fsanitize=address,undefined>
+        )
 
-    # Add warning flags. Instrument the build for code coverage if CML_CODE_COVERAGE
-    # is true and sanitizing if CML_USE_SANITIZERS is true.
-    set_cml_compile_warnings(${LIBRARY_NAME})
-    target_compile_options(${LIBRARY_NAME}
-        PRIVATE
-            $<$<BOOL:${CML_CODE_COVERAGE}>:--coverage>
-            $<$<BOOL:${CML_USE_SANITIZERS}>:-fsanitize=address,undefined>
-    )
+        target_compile_features(${LIBRARY_NAME}
+            PRIVATE
+                cxx_std_17
+        )
 
-    set_target_properties(
-        ${LIBRARY_NAME}
-        PROPERTIES POSITION_INDEPENDENT_CODE ON
-    )
+        target_compile_definitions(${LIBRARY_NAME}
+            PUBLIC
+                # Don't define TRICK_VER for unit tests.
+                $<$<NOT:$<STREQUAL:${_variant},unit_test>>:TRICK_VER=${Trick_VERSION_MAJOR}>
+            PRIVATE
+                _USE_MATH_DEFINES
+        )
+
+        # Add warning flags. Instrument the build for code coverage if CML_CODE_COVERAGE
+        # is true and sanitizing if CML_USE_SANITIZERS is true.
+        set_cml_compile_warnings(${LIBRARY_NAME})
+        target_compile_options(${LIBRARY_NAME}
+            PRIVATE
+                $<$<BOOL:${CML_CODE_COVERAGE}>:--coverage>
+                $<$<BOOL:${CML_USE_SANITIZERS}>:-fsanitize=address,undefined>
+        )
+
+        set_target_properties(
+            ${LIBRARY_NAME}
+            PROPERTIES POSITION_INDEPENDENT_CODE ON
+        )
+    endforeach()
 endfunction()
