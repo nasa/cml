@@ -146,7 +146,7 @@ class EventActionAdjustLoggingGroup : public EventActionBase {
   TrickLogging & logging;
  public:
   std::list< std::string> group_name_list; /* (--)
-    List of group-names to be processed by this action. If there iss only 1
+    List of group-names to be processed by this action. If there is only 1
     name, just use "group_name".*/
   std::string group_name; /* (--)
     If this is used for a specific group, this is the group name.
@@ -216,5 +216,49 @@ class EventActionLogNow : public EventActionBase {
     logging.log_now();
     return false;
   }
+};
+
+/*****************************************************************************
+EventActionLogNowGroup
+Purpose:
+  Forces logging to occur at this point for a named group, or groups,
+  in the sim without modifying the logging rates
+*****************************************************************************/
+class EventActionLogNowGroup : public EventActionBase {
+ protected:
+  TrickLogging & logging;
+ public:
+  std::list< std::string> group_name_list; /* (--)
+    List of group-names to be processed by this action. If there is only 1
+    name, just use "group_name".*/
+  std::string group_name; /* (--)
+    If this is used for a specific group, this is the group name.*/
+ public:
+  EventActionLogNowGroup(TrickLogging & logging_in)
+     :
+     logging(logging_in),
+     group_name()
+  {};
+  bool specific_execution() {
+    if (group_name_list.empty()) {
+      process_group( group_name);
+    } else {
+      for (std::string & name : group_name_list) {
+        process_group (name);
+      }
+    }
+    return false;
+  }
+
+  void process_group( const std::string & group_name_)
+  {
+    Trick::DataRecordGroup * drg = logging.get_group( group_name_);
+    if (drg) {
+      logging.log_now(*drg);
+    }
+  }
+ private:
+  EventActionLogNowGroup (const EventActionLogNowGroup& rhs);
+  EventActionLogNowGroup& operator = (const EventActionLogNowGroup& rhs);
 };
 #endif
