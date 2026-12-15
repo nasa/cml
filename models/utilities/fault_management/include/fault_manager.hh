@@ -19,6 +19,8 @@ PURPOSE:
 LIBRARY DEPENDENCY:
   ((../src/fault_manager.cc))
 
+PYTHON_MODULE: (cml)
+
 PROGRAMMERS:
   (((Andrew Spencer)  (OSR) (June 2015) (CR3333) (Initial version))
    ((Daniel Ghan) (OSR) (October 2021) (Antares) (Refactor for V&V)))
@@ -43,6 +45,8 @@ PROGRAMMERS:
 #include "cml/models/utilities/xml_helper/include/xml_helper.hh"
 
 #include "cml/models/utilities/cml_message/include/cml_message.hh"
+
+namespace cml {
 
 // Forward declaration
 class FaultFunctionParameter;
@@ -227,5 +231,7 @@ class FaultManager {
       Cache for set_trigger_value commands sent before the XML file is parsed. */
 };
 template<> bool FaultManager::generate_random_value<bool>();
+
+} // namespace cml
 
 #endif
