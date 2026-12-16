@@ -35,10 +35,15 @@ Programmers:
 
 #include <iostream>
 #include <string>
+#include <map>
 
 namespace {
 
 CMLMessage::PublishLevel publish_level = CMLMessage::Warning;
+
+std::map<CMLMessage::PublishLevel, unsigned int> message_count{}; /* (1)
+  counts the number of instances of each publish-level by mapping the
+  publish-level to a dynamic count.*/
 
 void terminate([[maybe_unused]] const std::string & file,
                [[maybe_unused]] int                 line,
@@ -78,6 +83,10 @@ void publish(PublishLevel msg_level,
   // Colorize the string:
   std::string preamble;
   std::string message;
+
+  // increment the count for this publish-level, effectively mapping the
+  // publish-level to the incremented count value.
+  message_count[msg_level]++;
 
   switch (msg_level) {
   case Fail:
@@ -127,6 +136,14 @@ void publish(PublishLevel msg_level,
   if (msg_level == Fail) {
     terminate( file, line, message);
   }
+}
+
+
+unsigned int get_message_count( PublishLevel level)
+{
+  // Note -- if "level" has not yet been mapped to an active count, this
+  // will map it to 0 and return 0.
+  return message_count[level];
 }
 
 }
