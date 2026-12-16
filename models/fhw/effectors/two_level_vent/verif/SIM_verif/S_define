@@ -1,0 +1,80 @@
+// Copyright 2026 National Aeronautics and Space Administration
+//
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//     http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+
+/**************************** Trick Header ************************************
+PURPOSE:
+    (Two-Level Vent Verif Sim)
+******************************************************************************/
+#include "default_priority_settings.sm"
+#define DYNAMICS 1.0
+#include "sim_objects/default_trick_sys.sm"
+#include "jeod_sys.sm"
+#include "time_dyntime_only.sm"
+
+//////////////////////////////////////////////////////////////
+// Two-Level Vent Object
+//////////////////////////////////////////////////////////////
+
+// JEOD
+##include "jeod/models/dynamics/dyn_body/include/dyn_body.hh"
+##include "dynamics/body_action/include/mass_body_init.hh"
+
+// CML
+##include "cml/models/fhw/effectors/two_level_vent/include/two_level_vent.hh"
+##include "cml/models/fhw/effectors/two_level_vent/include/two_level_vent_set.hh"
+
+
+class TwoLevelVentModelSimObject : public Trick::SimObject {
+
+public:
+    // Vehicle Data
+    jeod::DynBody vehicle_body;
+
+    // Custom number of vents
+    size_t num_vents = 6;
+
+    // Vehicle Mass Bodies
+    jeod::MassBodyInit mass_init;
+
+    // Model to Test
+    TwoLevelVentSet two_level_vent_set1;
+    TwoLevelVentSet two_level_vent_set2;
+
+    TwoLevelVent vent1;
+    TwoLevelVent vent2;
+    SimpleVent vent3;
+    // Constructor
+    TwoLevelVentModelSimObject(const double& dyn_time)
+    :
+        two_level_vent_set1(vehicle_body, dyn_time),
+        two_level_vent_set2(num_vents, vehicle_body, dyn_time),
+        vent1(dyn_time, two_level_vent_set1),
+        vent2(dyn_time, two_level_vent_set1),
+        vent3(dyn_time) {
+    
+        // Initialize the Two-Level Vent Model
+        P_DYN("initialization") two_level_vent_set1.initialize();
+        P_DYN("initialization") two_level_vent_set2.initialize();
+        // Update the Two-Level Vent Model at the Dynamics Update Rate
+        (DYNAMICS, "scheduled") two_level_vent_set1.update();
+        (DYNAMICS, "scheduled") two_level_vent_set2.update();
+    }
+
+private:
+    TwoLevelVentModelSimObject (const TwoLevelVentModelSimObject&);
+    TwoLevelVentModelSimObject & operator = (const TwoLevelVentModelSimObject&);
+} ;
+
+TwoLevelVentModelSimObject two_level_vent_model_obj(jeod_time.time_manager.dyn_time.seconds);
+
