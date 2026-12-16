@@ -70,11 +70,26 @@ void configure_events()
     manager.register_watch(manager.adjust_log_group3);
 
     manager.log_now_verif.set_watch(sim_time, 5.5);
-    manager.log_now_verif.set_watch(sim_time, 5.5);
     manager.log_now_verif.set_direction(1);
     manager.log_now_verif.message = "Log-now event triggered";
     manager.log_now_verif.add_action( manager.action_log_now);
     manager.register_watch(manager.log_now_verif);
+
+
+    manager.action_log_now_group.group_name = "group_log_now_1";
+    manager.log_now_group_verif.set_watch(sim_time, 1.23);
+    manager.log_now_group_verif.set_direction(1);
+    manager.log_now_group_verif.message = "Log-now-group event triggered";
+    manager.log_now_group_verif.add_action(manager.action_log_now_group);
+    manager.register_watch(manager.log_now_group_verif);
+
+    manager.action_log_now_group_list.group_name_list = {"group_log_now_1",
+                                                         "group_log_now_2"};
+    manager.log_now_group_list_verif.set_watch(sim_time, 3.14);
+    manager.log_now_group_list_verif.set_direction(1);
+    manager.log_now_group_list_verif.message = "Log-now-group event triggered";
+    manager.log_now_group_list_verif.add_action(manager.action_log_now_group_list);
+    manager.register_watch(manager.log_now_group_list_verif);
 
     manager.two_variable_check_and.watch_a.set_watch(sim_time,0.5);
     manager.two_variable_check_and.watch_a.set_direction(1);

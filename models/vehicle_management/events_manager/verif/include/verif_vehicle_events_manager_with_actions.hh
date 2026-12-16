@@ -59,9 +59,15 @@ class VerifVehicleEventsManager : public VehicleEventsManager
   WatchValuesBase<double> adjust_log_group2; /* (--) disable the group*/
   WatchValuesBase<double> adjust_log_group3; /* (--) enable to group */
 
-  EventActionLogNow action_log_now;
+  EventActionLogNow action_log_now; /* (--) Log all dr_groups at event activation */
+  EventActionLogNowGroup action_log_now_group; /* (--) Log only specified dr_group at event activation */
+  EventActionLogNowGroup action_log_now_group_list; /* (--) Log only specified dr_groups at event activation */
   WatchValuesBase<double> log_now_verif; /* (--)
       Log content immediately regardless of schedule */
+  WatchValuesBase<double> log_now_group_verif; /* (--)
+      Log group content immediately regardless of schedule */
+  WatchValuesBase<double> log_now_group_list_verif; /* (--)
+      Log group content immediately regardless of schedule */
 
   WatchValuesBase2<double, bool> two_variable_check_and; /* (--)
       Test 2-conditionals event, where conditionals are combined with "and"*/
@@ -97,6 +103,8 @@ class VerifVehicleEventsManager : public VehicleEventsManager
       action_adjust_logging(trick_logging),
       action_adjust_logging_group(trick_logging),
       action_log_now(trick_logging),
+      action_log_now_group(trick_logging),
+      action_log_now_group_list(trick_logging),
       delayed_check(time),
       flip_flop(base_bool_ff)
       {};
