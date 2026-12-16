@@ -38,6 +38,7 @@ class VerifSimObject : public Trick::SimObject {
 
         double group1_var;      /* (--) Group 1 dummy variable */
         double group2_var;      /* (--) Group 2 dummy variable */
+        double group3_var;      /* (--) Group 3 dummy variable */
 
         VerifSimObject()
         {
