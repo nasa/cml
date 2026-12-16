@@ -7,7 +7,6 @@
 
  // Include the default system classes:
 #include "sim_objects/default_trick_sys.sm"
-#include "jeod_sys.sm"
 
 //Include the header for finite difference model
 ##include "../../include/finite_difference.hh"
@@ -20,30 +19,29 @@ class TestSimObject : public Trick::SimObject{
     public:
 
     //Variables
-    double t = -0.1; //Start time
-    double dt = 0.1; // Increment
+    double t = -0.1; // (s) Start time
+    double dt = 0.1; // (--) Increment
 
-    
     char scalar_option;
     char vector_option;
     char matrix_option;
 
     //Scalar variables
-    double f; //Function
-    double d1; //First derivative analytical
-    double d2; //Second derivative analytical
-    double d1_f; //First derivative Finite difference
-    double d2_f; //Second derivative Finite difference
+    double f; // (--) Function
+    double d1; // (--) First derivative analytical
+    double d2; // (--) Second derivative analytical
+    double d1_f; // (--) First derivative Finite difference
+    double d2_f; // (--) Second derivative Finite difference
 
     ScalarFirstDerivative sfd;
     ScalarSecondDerivative ssd;
 
     //Vector variabvles
-    double scalar_vec[3]; //Vector of analytical functions
-    double an_deriv_vec[3]; //Vector of analytical first derivatives
-    double num_deriv_vec[3]; //Vector of numerical first derivatives
-    double an_deriv2_vec[3]; //Vector of analytical second derivatives
-    double num_deriv2_vec[3]; //Vector of numerical second derivatives
+    double scalar_vec[3]; // (--) Vector of analytical functions
+    double an_deriv_vec[3]; // (--) Vector of analytical first derivatives
+    double num_deriv_vec[3]; // (--) Vector of numerical first derivatives
+    double an_deriv2_vec[3]; // (--) Vector of analytical second derivatives
+    double num_deriv2_vec[3]; // (--) Vector of numerical second derivatives
     
     Vector3FirstDerivative vfd;
     Vector3SecondDerivative vsd;
@@ -61,7 +59,7 @@ class TestSimObject : public Trick::SimObject{
 
     //First function, derivative, and second derivative
     double f_a(double time){
-        return pow(time, 2);
+        return std::pow(time, 2);
     }
     double d_1_a(double time){
         return 2 * time;
@@ -72,10 +70,10 @@ class TestSimObject : public Trick::SimObject{
 
     //Second function, derivative, and second derivative
     double f_b(double time){
-        return 4*pow(time, 3) + 5*time;
+        return 4*std::pow(time, 3) + 5*time;
     }
     double d_1_b(double time){
-        return 12*pow(time, 2) + 5;
+        return 12*std::pow(time, 2) + 5;
     }
     double d_2_b(double time){
         return 24*time;
@@ -83,24 +81,24 @@ class TestSimObject : public Trick::SimObject{
 
     //Third function, derivative, and second derivative
     double f_c(double time){
-        return sin(time);
+        return std::sin(time);
     }
     double d_1_c(double time){
-        return cos(time);
+        return std::cos(time);
     }
     double d_2_c(double time){
-        return -sin(time);
+        return -std::sin(time);
     }
 
     //Fourth functionh, derivative, and second derivative
     double f_d(double time){
-        return sin((pow(time, 2)/3));
+        return std::sin((std::pow(time, 2)/3));
     }
     double d_1_d(double time){
-        return cos(pow(time,2)/3)*(2*time)/3;
+        return std::cos(std::pow(time,2)/3)*(2*time)/3;
     }
     double d_2_d(double time){
-        return -(4.0/9.0)*pow(time, 2)*sin(pow(time, 2)/3.0)+ (2.0/3.0)*cos(pow(time,2)/3.0);
+        return -(4.0/9.0)*std::pow(time, 2)*std::sin(std::pow(time, 2)/3.0)+ (2.0/3.0)*std::cos(std::pow(time,2)/3.0);
     }
 
 

@@ -20,7 +20,6 @@ Library Dependency:
 Programmers:
    (((Daniel Matz) (NASA) (July 2017) (Initial version)))
 *******************************************************************************/
-
 #ifndef CML_FINITE_DIFFERENCE_HH
 #define CML_FINITE_DIFFERENCE_HH
 
@@ -32,105 +31,152 @@ Programmers:
 %apply double *OUTPUT {double &derivative};
 #endif
 
-/****************************************************************************
-ScalarFirstDerivative
-Purpose: Estimate the first derivative of a value using backwards difference
-****************************************************************************/
+/**
+ * Estimate the first derivative of a value using backwards difference
+ */
 class ScalarFirstDerivative {
-
     public:
+        /**
+         * Default constructor
+         */
+        ScalarFirstDerivative() = default;
 
-        ScalarFirstDerivative();
-
+        /**
+         * Estimate the first derivative for a scalar value
+         *
+         * @note Calculating the derivative using a backwards difference requires two
+         *       previous values. The output derivative value will be zero until there
+         *       is enough previous data.
+         *
+         * @param[in] value Value of the function evaluated at the current time step
+         * @param[in] time Current time
+         * @param[out] derivative First derivative
+         * @return `true` if enough previous values exist to estimate a derivative
+         */
         bool compute(const double value,
                      const double time,
                      double &derivative);
 
     private:
-
-        int pass_count{0}; /* (--) Number of times compute() has been called */
-        double value_im1{0.0}; /* (--) Value at i minus 1 */
-        double time_im1{0.0}; /* (--) Time at i minus 1 */
-        double value_im2{0.0}; /* (--) Value at i minus 2 */
-        double time_im2{0.0}; /* (--) Time at i minus 2 */
+        int pass_count{0}; /**< (--) Number of times compute() has been called */
+        double value_im1{0.0}; /**< (--) Value at i minus 1 */
+        double time_im1{0.0}; /**< (--) Time at i minus 1 */
+        double value_im2{0.0}; /**< (--) Value at i minus 2 */
+        double time_im2{0.0}; /**< (--) Time at i minus 2 */
 };
 
-/****************************************************************************
-Vector3FirstDerivative
-Purpose: Estimate the first derivative of a vector using backwards difference
-****************************************************************************/
+/**
+ * Estimate the first derivative of a vector using backwards difference
+ *
+ * Uses @ref ScalarFirstDerivative under the hood.
+ */
 class Vector3FirstDerivative {
-
     public:
-
+        /**
+         * Estimate the first derivative of a vector
+         *
+         * @see ScalarFirstDerivative::compute for usage notes
+         *
+         * @param[in] value Value of the function evaluated at the current time step
+         * @param[in] time Current time
+         * @param[out] derivative First derivative
+         * @return `true` if enough previous values exist to estimate a derivative
+         */
         bool compute(const double (&value)[3],
                      const double time,
                      double (&derivative)[3]);
 
     private:
-
-        ScalarFirstDerivative scalar_first_derivative[3]; /* (--) 
-            container for 3 instances of ScalarFirstDerivative */
+        ScalarFirstDerivative scalar_first_derivative[3]; /**< (--)
+            Container for 3 instances of ScalarFirstDerivative */
 };
 
-/****************************************************************************
-Matrix3x3FirstDerivative
-Purpose: Estimate the first derivative of a matrix using backwards difference
-****************************************************************************/
+/**
+ * Estimate the first derivative of a matrix using backwards difference
+ *
+ * Uses @ref ScalarFirstDerivative under the hood.
+ */
 class Matrix3x3FirstDerivative {
-
     public:
-
+        /**
+         * Estimate the first derivative of a matrix
+         *
+         * @see ScalarFirstDerivative::compute for usage notes
+         *
+         * @param[in] value Value of the function evaluated at the current time step
+         * @param[in] time Current time
+         * @param[out] derivative First derivative
+         * @return `true` if enough previous values exist to estimate a derivative
+         */
         bool compute(const double (&value)[3][3],
                      const double time,
                      double (&derivative)[3][3]);
 
     private:
-
-        ScalarFirstDerivative scalar_first_derivative[3][3]; /* (--)
-            container for 9 instances of ScalarFirstDerivative */
+        ScalarFirstDerivative scalar_first_derivative[3][3]; /**< (--)
+            Container for 9 instances of ScalarFirstDerivative */
 };
 
-/****************************************************************************
-ScalarSecondDerivative
-Purpose: Estimate the second derivative of a value using backwards difference
-****************************************************************************/
+/**
+ * Estimate the second derivative of a value using backwards difference
+ */
 class ScalarSecondDerivative {
-
     public:
+        /**
+         * Default constructor
+         */
+        ScalarSecondDerivative() = default;
 
-        ScalarSecondDerivative();
-
+       /**
+         * Estimate the second derivative for a scalar value
+         *
+         * @note Calculating the derivative using a backwards difference requires three
+         *       previous values. The output derivative value will be zero until there
+         *       is enough previous data.
+         *
+         * @param[in] value Value of the function evaluated at the current time step
+         * @param[in] time Current time
+         * @param[out] derivative Second derivative
+         * @return `true` if enough previous values exist to estimate a derivative
+         */
         bool compute(const double value,
                      const double time,
                      double &derivative);
 
     private:
-
-        int pass_count{0}; /* (--) Number of times compute() has been called */
-        double value_im1{0.0}; /* (--) Value at i minus 1 */
-        double time_im1{0.0}; /* (--) Time at i minus 1 */
-        double value_im2{0.0}; /* (--) Value at i minus 2 */
-        double time_im2{0.0}; /* (--) Time at i minus 2 */
-        double value_im3{0.0}; /* (--) Value at i minus 3 */
-        double time_im3{0.0}; /* (--) Time at i minus 3 */
+        int pass_count{0}; /**< (--) Number of times compute() has been called */
+        double value_im1{0.0}; /**< (--) Value at i minus 1 */
+        double time_im1{0.0}; /**< (--) Time at i minus 1 */
+        double value_im2{0.0}; /**< (--) Value at i minus 2 */
+        double time_im2{0.0}; /**< (--) Time at i minus 2 */
+        double value_im3{0.0}; /**< (--) Value at i minus 3 */
+        double time_im3{0.0}; /**< (--) Time at i minus 3 */
 };
 
-/*****************************************************************************
-Vector3SecondDerivative
-Purpose: Estimate the second derivative of a vector using backwards difference
-*****************************************************************************/
+
+/**
+ * Estimate the second derivative of a vector using backwards difference
+ *
+ * Uses @ref ScalarSecondDerivative under the hood.
+ */
 class Vector3SecondDerivative {
-
     public:
-
+        /**
+         * Estimate the second derivative of a vector
+         *
+         * @see ScalarSecondDerivative::compute for usage notes
+         *
+         * @param[in] value Value of the function evaluated at the current time step
+         * @param[in] time Current time
+         * @param[out] derivative Second derivative
+         * @return `true` if enough previous values exist to estimate a derivative
+         */
         bool compute(const double (&value)[3],
                      const double time,
                      double (&derivative)[3]);
 
     private:
-
-        ScalarSecondDerivative scalar_second_derivative[3]; /* (--)
+        ScalarSecondDerivative scalar_second_derivative[3]; /**< (--)
             Container for 3 instances of ScalarSecondDerivative */
 };
 

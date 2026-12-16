@@ -5,7 +5,6 @@ method
 *******************************************************************/
 
 #include "sim_objects/default_trick_sys.sm"
-#include "jeod_sys.sm"
 
 //////////////////////////////////////////////////////////////
 // TestSim Objects
@@ -13,6 +12,10 @@ method
 
 ##include "../../include/finite_difference.hh"
 ##include "cml/models/utilities/math_utils/include/math_utils.hh"
+
+##include <cmath>
+##include <list>
+##include <vector>
 
 class TestSimObject : public Trick::SimObject {
 
@@ -209,11 +212,8 @@ class TestSimObject : public Trick::SimObject {
                 analytic_deriv1[0][0];
   }
 
-
- private:
-  // private and unimplemented.
-  TestSimObject (const TestSimObject&);
-  TestSimObject & operator = (const TestSimObject&);
+  TestSimObject (const TestSimObject&) = delete;
+  TestSimObject & operator = (const TestSimObject&) = delete;
 };
 
 TestSimObject fd_obj;

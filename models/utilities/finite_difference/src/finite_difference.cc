@@ -6,19 +6,10 @@ Programmers:
    (((Daniel Matz) (NASA) (July 2017) (Initial version))
     ((Tony Varesic) (OSR) (Apr 2021) (added divide protection)))
 *******************************************************************************/
-
 #include "../include/finite_difference.hh"
-#include "cml/models/utilities/math_utils/include/math_utils.hh" // for divide_protected()
+#include "cml/models/utilities/math_utils/include/math_utils.hh"
 
-/******************************************************************************
-ScalarFirstDerivative Constructor
-******************************************************************************/
-ScalarFirstDerivative::ScalarFirstDerivative() = default;
-
-/******************************************************************************
-ScalarFirstDerivative::compute
-Purpose:Estimate first derivative of a value using backwards difference
-******************************************************************************/
+// Estimate first derivative of a value using backwards difference
 bool ScalarFirstDerivative::compute(
     const double value,
     const double time,
@@ -45,10 +36,7 @@ bool ScalarFirstDerivative::compute(
     return is_good;
 }
 
-/******************************************************************************
-Vector3FirstDerivative::compute
-Purpose:Estimate first derivative of a vector using backwards difference
-******************************************************************************/
+// Estimate first derivative of a vector using backwards difference
 bool Vector3FirstDerivative::compute(
     const double (&value)[3],
     const double time,
@@ -62,10 +50,7 @@ bool Vector3FirstDerivative::compute(
     return is_good;
 }
 
-/******************************************************************************
-Matrix3x3FirstDerivative::compute
-Purpose:Estimate first derivative of a matrix using backwards difference
-******************************************************************************/
+// Estimate first derivative of a matrix using backwards difference
 bool Matrix3x3FirstDerivative::compute(
     const double (&value)[3][3],
     const double time,
@@ -81,15 +66,7 @@ bool Matrix3x3FirstDerivative::compute(
     return is_good;
 }
 
-/******************************************************************************
-ScalarSecondDerivative Constructor
-******************************************************************************/
-ScalarSecondDerivative::ScalarSecondDerivative() = default;
-
-/******************************************************************************
-ScalarSecondDerivative::compute
-Purpose:Estimate second derivative of a value using backwards difference
-******************************************************************************/
+// Estimate second derivative of a value using backwards difference
 bool ScalarSecondDerivative::compute(
     const double value,
     const double time,
@@ -105,11 +82,11 @@ bool ScalarSecondDerivative::compute(
         const double dt1 = time - time_im1;
         const double dt2 = time - time_im2;
         const double dt3 = time - time_im3;
-        derivative =   2 * MathUtils::divide_protected(dt2 + dt3 , dt1 * dt2 * (dt3 - dt1), 0.0, true) * value
-                     - 2 * MathUtils::divide_protected(dt1 + dt2 , dt2 * dt3 * (dt3 - dt1), 0.0, true) * value
-                     + 2 * MathUtils::divide_protected(dt2 + dt3 , dt1 * (dt1 - dt2) * (dt3 - dt1), 0.0, true) * value_im1
-                     + 2 * MathUtils::divide_protected(dt1 + dt3 , dt2 * (dt1 - dt2) * (dt2 - dt3), 0.0, true) * value_im2
-                     + 2 * MathUtils::divide_protected(dt1 + dt2 , dt3 * (dt2 - dt3) * (dt3 - dt1), 0.0, true) * value_im3;
+        derivative =   2.0 * MathUtils::divide_protected(dt2 + dt3 , dt1 * dt2 * (dt3 - dt1), 0.0, true) * value
+                     - 2.0 * MathUtils::divide_protected(dt1 + dt2 , dt2 * dt3 * (dt3 - dt1), 0.0, true) * value
+                     + 2.0 * MathUtils::divide_protected(dt2 + dt3 , dt1 * (dt1 - dt2) * (dt3 - dt1), 0.0, true) * value_im1
+                     + 2.0 * MathUtils::divide_protected(dt1 + dt3 , dt2 * (dt1 - dt2) * (dt2 - dt3), 0.0, true) * value_im2
+                     + 2.0 * MathUtils::divide_protected(dt1 + dt2 , dt3 * (dt2 - dt3) * (dt3 - dt1), 0.0, true) * value_im3;
     }
     value_im3 = value_im2;
     time_im3 = time_im2;
@@ -120,10 +97,7 @@ bool ScalarSecondDerivative::compute(
     return is_good;
 }
 
-/******************************************************************************
-Vector3SecondDerivative::compute
-Purpose:Estimate second derivative of a vector using backwards difference
-******************************************************************************/
+// Estimate second derivative of a vector using backwards difference
 bool Vector3SecondDerivative::compute(
     const double (&value)[3],
     const double time,
@@ -137,4 +111,3 @@ bool Vector3SecondDerivative::compute(
 
     return is_good;
 }
-
