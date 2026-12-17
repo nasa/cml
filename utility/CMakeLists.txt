@@ -150,9 +150,6 @@ if (CML_BUILD_UNIT_TESTS)
     )
     target_include_directories(liber7_utils_unit_test SYSTEM
         PRIVATE
-            ${Trick_INCLUDE_DIRECTORY}
-            ${Trick_INCLUDE_DIRECTORY}/trick/compat
-            ${Trick_SOURCE_INCLUDE_DIRECTORY}
             ${JEOD_HOME}/models/utils/sim_interface/include  # config_test_harness.hh
     )
     target_compile_definitions(liber7_utils_unit_test
@@ -160,7 +157,10 @@ if (CML_BUILD_UNIT_TESTS)
             ER7_UTILS_UNIT_TEST
     )
     target_compile_features(liber7_utils_unit_test PRIVATE cxx_std_17)
-    target_link_libraries(liber7_utils_unit_test INTERFACE libtrick_unit_test)
+    target_link_libraries(liber7_utils_unit_test
+            INTERFACE libtrick_unit_test
+            PRIVATE Trick::Core
+    )
 
     # All other Trick libraries are used as-is with symbols weakened.
     create_trick_unit_test_library(${Trick_LIBRARY})
