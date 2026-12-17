@@ -219,6 +219,13 @@ public:
   void compute_average_wind( size_t table_index,
                              double min_alt,
                              double max_alt);
+  void compute_average_wind_interp( double min_alt,
+                             double max_alt,
+                             double step_alt);
+  void compute_average_wind_interp( size_t table_index,
+                              double min_alt,
+                              double max_alt,
+                              double step_alt);
 
   // Legacy capability, deprecated.
   void test_for_reinitialize();
