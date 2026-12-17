@@ -8,6 +8,7 @@ dependencies = [
     "docutils",
     "gcovr",
     "guardonce",
+    "matplotlib",
     "numpy",
     "psutil",
     "pyyaml",

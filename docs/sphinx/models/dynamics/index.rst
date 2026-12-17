@@ -9,4 +9,5 @@ bodies, and various other extensions to JEOD's :cpp:expr:`DynBody` models.
     :caption: Models
     :name: dynamics-models
 
+    boresight.rst
     pointing-ref-frame.rst
