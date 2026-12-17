@@ -103,6 +103,9 @@ class BoresightUnitSimObject: public Trick::SimObject {
     ("shutdown")    boresight.get_target();
   }
 
+  BoresightUnitSimObject (const BoresightUnitSimObject&) = delete;
+  BoresightUnitSimObject & operator = (const BoresightUnitSimObject&) = delete;
+
   protected:
     void dynbodies_initialize() {
       source_body.initialize_model(dyn_manager);
@@ -150,9 +153,6 @@ class BoresightUnitSimObject: public Trick::SimObject {
           exit(EXIT_FAILURE);
       }
     }
-
-    BoresightUnitSimObject (const BoresightUnitSimObject&);
-    BoresightUnitSimObject & operator = (const BoresightUnitSimObject&);
 
 };
 BoresightUnitSimObject bore(dynamics.dyn_manager);

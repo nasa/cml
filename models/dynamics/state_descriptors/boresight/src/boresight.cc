@@ -19,6 +19,9 @@ PURPOSE: (
    -> x-axis of the source-frame, and
    -> the vector from the source-frame origin to the target-frame origin)
 
+LIBRARY DEPENDENCIES:
+  ((cml/models/utilities/cml_message/src/cml_message.cc))
+
 PROGRAMMERS:
   (((Gary Turner) (OSR) (Aug 2023) (ANTARES)
     (initial, simplified version of the more comprehensive SeparationState.))
@@ -34,28 +37,44 @@ PROGRAMMERS:
 #include "cml/models/utilities/subscriptions/include/subscriptions.hh"
 #include "cml/models/utilities/cml_message/include/cml_message.hh"
 #include "cml/models/utilities/math_utils/include/math_utils.hh"
+#include <algorithm>
 #include <cmath>
+#include <iterator>
 #include <string>
 #include <cstddef>
 
-/********************************************************************************
-initialize
-Purpose: Initializes the class
-Notes
-  - There are 4 different methods provided involving different combinations of
-    known frames and known vehicle-point-names.
-  - If an empty string is passed in for a point name, the model defaults to
-    using the composite-body frame.
-  - an empty string can be passed as a deliberately empty string ("") or by
-    omitting the argument entirely.  However, note that for the 4-argument
-    method with 2 optional strings, it isn't possible to omit source_name
-    and then provide the target_name; if one of the strings is missing, it
-    will be processed as though the target-name has been omitted.
-  - in all cases, the source-body information is provided before the
-    target-body information, and the frame names are provided last.
-  - The string arguments are left as pass-by-value to support the empty-string
-    default. Passing by reference would then require a string.
-********************************************************************************/
+namespace {
+
+/**
+ * Retrieve the requested reference frame from a DynBody and a vehicle point name
+ *
+ * @param[in] body Vehicle body
+ * @param[in] vehicle_point_name Vehicle point name
+ * @return The reference frame
+ */
+const jeod::RefFrame *
+initialize_find_frame( const jeod::DynBody & body,
+                       const std::string   & vehicle_point_name)
+{
+  const jeod::RefFrame * frame = nullptr;
+  if (vehicle_point_name.empty()) {
+    frame = &body.composite_body;
+  } else {
+    frame = body.find_vehicle_point(vehicle_point_name);
+  }
+
+  if (frame == nullptr) {
+    CMLMessage::fail ( __FILE__, __LINE__,
+      "Boresight initialization INVALID NAME:\n"
+      "Could not find a vehicle point named ",vehicle_point_name," on vehicle ",
+      body.name.get_name(),"\n");
+  }
+  return frame;
+}
+
+}
+
+// Initialize the model with two existing reference frames
 void
 Boresight::initialize( const jeod::RefFrame & source_frame,
                        const jeod::RefFrame & target_frame)
@@ -67,7 +86,8 @@ Boresight::initialize( const jeod::RefFrame & source_frame,
   target = &target_frame;
   SubscriptionBase::initialize();
 }
-/*******************************************************************************/
+
+// Initialize the model with a source body and target-frame
 void
 Boresight::initialize( const jeod::DynBody  & source_body,
                        const jeod::RefFrame & target_frame,
@@ -86,7 +106,8 @@ Boresight::initialize( const jeod::DynBody  & source_body,
   source = initialize_find_frame( source_body, source_name);
   SubscriptionBase::initialize();
 }
-/*******************************************************************************/
+
+// Initialize the model with a source-frame and target body
 void
 Boresight::initialize( const jeod::RefFrame & source_frame,
                        const jeod::DynBody  & target_body,
@@ -100,7 +121,8 @@ Boresight::initialize( const jeod::RefFrame & source_frame,
   target = initialize_find_frame( target_body, target_name);
   SubscriptionBase::initialize();
 }
-/*******************************************************************************/
+
+// Initialize the model with a source body and target body
 void
 Boresight::initialize( const jeod::DynBody  & source_body,
                        const jeod::DynBody  & target_body,
@@ -114,7 +136,8 @@ Boresight::initialize( const jeod::DynBody  & source_body,
   target = initialize_find_frame( target_body, target_name);
   SubscriptionBase::initialize();
 }
-/*******************************************************************************/
+
+// Fallback initialization method inherited from SubscriptionBase
 void
 Boresight::initialize()
 {
@@ -125,32 +148,8 @@ Boresight::initialize()
       "Initialization failed.\n");
   }
 }
-/*******************************************************************************/
-const jeod::RefFrame *
-Boresight::initialize_find_frame( const jeod::DynBody   & body,
-                                  const std::string     & frame_name)
-{
-  const jeod::RefFrame * frame = nullptr;
-  if (frame_name.empty()) {
-    frame = &body.composite_body;
-  } else {
-    frame = body.find_vehicle_point(frame_name);
-  }
 
-  if (frame == nullptr) {
-    CMLMessage::fail ( __FILE__, __LINE__,
-      "Boresight initialization INVALID NAME:\n"
-      "Could not find a vehicle point named ",frame_name," on vehicle ",
-      body.name.get_name(),"\n");
-  }
-  return frame;
-}
-
-
-/********************************************************************************
-update
-Purpose: Updates the state if necessary
-********************************************************************************/
+// Update the relative states
 void
 Boresight::update()
 {
@@ -182,7 +181,7 @@ Boresight::update()
     
   // Compute values
   range = MathUtils::vec_mag(temp_rel_state.trans.position);
-  const double r_yz {MathUtils::vec_mag_yz(temp_rel_state.trans.position)};
+  const double r_yz = MathUtils::vec_mag_yz(temp_rel_state.trans.position);
   sight_angle = std::atan2( r_yz,
                             temp_rel_state.trans.position[0]);
   clock_angle = std::atan2( temp_rel_state.trans.position[2],
@@ -202,42 +201,42 @@ Boresight::update()
   // sin(sight_angle) = r_yz / range
   // if r_yz == +0 and x == +0, sin(sight_angle) == +0
   // if r_yz == +0 and x == -0, sin(sight_angle) == +0
-  const double sin_sight_angle {MathUtils::divide_protected(r_yz,
-                                                            range,
-                                                            0.0,
-                                                            false)};
+  const double sin_sight_angle = MathUtils::divide_protected(r_yz,
+                                                             range,
+                                                             0.0,
+                                                             false);
   // cos(sight_angle) = x / range
   // if r_yz == +0 and x == +0, cos(sight_angle) == +1
   // if r_yz == +0 and x == -0, cos(sight_angle) == -1
-  const double cos_sight_angle {MathUtils::divide_protected(temp_rel_state.trans.position[0],
-                                                            range,
-                                                            std::copysign(1.0, 
-                                                                          temp_rel_state.trans.position[0]),
-                                                            false)};
+  const double cos_sight_angle = MathUtils::divide_protected(temp_rel_state.trans.position[0],
+                                                             range,
+                                                             std::copysign(1.0,
+                                                                           temp_rel_state.trans.position[0]),
+                                                             false);
   // sin(clock_angle) = z / r_yz
   // if y == +0 and z == +0, sin(clock_angle == +0) == +0
   // if y == +0 and z == -0, sin(clock_angle == -0) == -0
   // if y == -0 and z == +0, sin(clock_angle == +pi) == +0
   // if y == -0 and z == -0, sin(clock_angle == -pi) == -0
-  const double sin_clock_angle {MathUtils::divide_protected(temp_rel_state.trans.position[2],
-                                                            r_yz,
-                                                            std::copysign(0.0, 
-                                                                          temp_rel_state.trans.position[2]),
-                                                            false)};
+  const double sin_clock_angle = MathUtils::divide_protected(temp_rel_state.trans.position[2],
+                                                             r_yz,
+                                                             std::copysign(0.0,
+                                                                           temp_rel_state.trans.position[2]),
+                                                             false);
   // cos(clock_angle) = y / r_yz
   // if y == +0 and z == +0, cos(clock_angle == +0) == +1
   // if y == +0 and z == -0, cos(clock_angle == -0) == -1
   // if y == -0 and z == +0, cos(clock_angle == +pi) == -1
   // if y == -0 and z == -0, cos(clock_angle == -pi) == +1
-  const double cos_clock_angle {MathUtils::divide_protected(temp_rel_state.trans.position[1],
-                                                            r_yz,
-                                                            std::copysign(1.0, 
-                                                                          temp_rel_state.trans.position[1]
-                                                                          * temp_rel_state.trans.position[2]),
-                                                            false)};
+  const double cos_clock_angle = MathUtils::divide_protected(temp_rel_state.trans.position[1],
+                                                             r_yz,
+                                                             std::copysign(1.0,
+                                                                           temp_rel_state.trans.position[1]
+                                                                           * temp_rel_state.trans.position[2]),
+                                                             false);
 
   // Unit vector in the direction of increasing clock angle
-  const double unit_clock_angle[3] {0, 
+  const double unit_clock_angle[3] {0.0,
                                     -sin_clock_angle,
                                     cos_clock_angle};
 
@@ -247,10 +246,10 @@ Boresight::update()
                                     sin_clock_angle * cos_sight_angle};
   
   // Compute angle rates in m/s
-  const double sight_angle_rate_mps {jeod::Vector3::dot(temp_rel_state.trans.velocity,
-                                                        unit_sight_angle)};
-  const double clock_angle_rate_mps {jeod::Vector3::dot(temp_rel_state.trans.velocity,
-                                                        unit_clock_angle)};
+  const double sight_angle_rate_mps = jeod::Vector3::dot(temp_rel_state.trans.velocity,
+                                                         unit_sight_angle);
+  const double clock_angle_rate_mps = jeod::Vector3::dot(temp_rel_state.trans.velocity,
+                                                         unit_clock_angle);
   // Convert from m/s to rad/s
   // if range == 0 and rel_velocity != 0, angular velocities will be
   // infinite when measured in rad/s. Unfortunately, MathUtils::divide_protected
@@ -278,10 +277,11 @@ Boresight::update()
   }
 }
 
-/*****************************************************************************
-activate
-Purpose: Switches the model on
-******************************************************************************/
+/*
+ * Uses a `const_cast` to temporarily remove const-ness from the source-frame
+ * and target-frame so that `subscribe()` can be performed on the associated
+ * `jeod::RefFrame` objects.
+ */
 void
 Boresight::activate()
 {
@@ -301,10 +301,11 @@ Boresight::activate()
   update();
 }
 
-/*****************************************************************************
-deactivate
-Purpose: Switches the model off
-******************************************************************************/
+/*
+ * Uses a `const_cast` to temporarily remove const-ness from the source-frame
+ * and target-frame so that `unsubscribe()` can be performed on the associated
+ * `jeod::RefFrame` objects.
+ */
 void Boresight::deactivate()
 {
   /* The pointers cannot be const because this model will handle
@@ -322,28 +323,23 @@ void Boresight::deactivate()
   active = false;
 }
 
-/*****************************************************************************
-assign_indices
-Purpose: Check that user-provided array of axis indices is valid. If so,
-assign those values to the axis_indices parameter. Otherwise, publish
-a CMLMessage::error and do not alter the axis_indices parameter.
-******************************************************************************/
-void Boresight::assign_indices( AxisIndex axis_a,
-                                AxisIndex axis_b,
-                                AxisIndex axis_c)
+// Assign new values to axis_indices
+void Boresight::assign_indices( const AxisIndex axis_a,
+                                const AxisIndex axis_b,
+                                const AxisIndex axis_c)
 {
   // Make into array and call primary implementation
-  AxisIndex index_array[3] = {axis_a, axis_b, axis_c};
+  const AxisIndex index_array[3] = {axis_a, axis_b, axis_c};
   assign_indices(index_array);
 }
-/*******************************************************************************/
-void Boresight::assign_indices(AxisIndex axis_indices_[3])
+
+// Assign new values to axis_indices
+void Boresight::assign_indices(const AxisIndex (&axis_indices_)[3])
 {
   // Save the current state of axis_indices in case of failure
-  AxisIndex old_axis_indices[3];
-  old_axis_indices[0] = axis_indices[0];
-  old_axis_indices[1] = axis_indices[1];
-  old_axis_indices[2] = axis_indices[2];
+  const AxisIndex old_axis_indices[3] {axis_indices[0],
+                                       axis_indices[1],
+                                       axis_indices[2]};
 
   // Track whether X_AXIS or NEG_X_AXIS, Y_AXIS or NEG_Y_AXIS, and Z_AXIS or NEG_Z_AXIS
   // are present
@@ -351,26 +347,19 @@ void Boresight::assign_indices(AxisIndex axis_indices_[3])
 
   for (std::size_t i = 0; i < 3; ++i) {
     switch (axis_indices_[i]) {
-
       case X_AXIS:
-        [[fallthrough]];
-
       case NEG_X_AXIS:
         axis_exists[0] = true;
         axis_indices[i] = axis_indices_[i];
         break;
 
       case Y_AXIS:
-        [[fallthrough]];
-
       case NEG_Y_AXIS:
         axis_exists[1] = true;
         axis_indices[i] = axis_indices_[i];
         break;
         
       case Z_AXIS:
-        [[fallthrough]];
-
       case NEG_Z_AXIS:
         axis_exists[2] = true;
         axis_indices[i] = axis_indices_[i];
@@ -383,12 +372,9 @@ void Boresight::assign_indices(AxisIndex axis_indices_[3])
           " because index must be nonzero values\n"
           "between -3 and 3, inclusive.\n"
           "Disabling boresight.\n");
-        axis_indices[0] = old_axis_indices[0];
-        axis_indices[1] = old_axis_indices[1];
-        axis_indices[2] = old_axis_indices[2];
+        std::copy(old_axis_indices, std::end(old_axis_indices), axis_indices);
         disable();
         return;
-
     }
   }
 
@@ -397,9 +383,7 @@ void Boresight::assign_indices(AxisIndex axis_indices_[3])
         "Boresight axis index assignment MISSING INDEX:\n"
         "Could not assign axes because +-x, +/-y, or +/-z is missing.\n"
         "Disabling boresight.\n");
-    axis_indices[0] = old_axis_indices[0];
-    axis_indices[1] = old_axis_indices[1];
-    axis_indices[2] = old_axis_indices[2];
+    std::copy(old_axis_indices, std::end(old_axis_indices), axis_indices);
     disable();
   }
 
