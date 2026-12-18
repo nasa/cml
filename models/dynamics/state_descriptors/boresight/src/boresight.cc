@@ -42,6 +42,7 @@ PROGRAMMERS:
 #include <iterator>
 #include <string>
 #include <cstddef>
+#include <limits>
 
 namespace {
 
@@ -190,7 +191,7 @@ Boresight::update()
   double unit_range[3];
   jeod::Vector3::normalize( temp_rel_state.trans.position,
                             unit_range);
-  if (jeod::Vector3::vmag(unit_range) < 0.01) {
+  if (jeod::Vector3::vmag(unit_range) < std::numeric_limits<double>::epsilon()) {
     unit_range[0] = std::copysign(1.0, temp_rel_state.trans.position[0]);
     unit_range[1] = std::copysign(0.0, temp_rel_state.trans.position[1]);
     unit_range[2] = std::copysign(0.0, temp_rel_state.trans.position[2]);
