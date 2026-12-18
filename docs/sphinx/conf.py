@@ -54,9 +54,24 @@ author = ""
 
 extensions = [
     "breathe",
+    "matplotlib.sphinxext.plot_directive",
     "sphinx.ext.graphviz",
     "sphinx_design"
 ]
+
+# Render plots as SVG.
+plot_formats = ["svg"]
+
+# Removes the "Source code" and "svg"/"png" download links under plots.
+plot_html_show_source_link = False
+plot_html_show_formats = False
+
+# Number figures.
+numfig = True
+numfig_format = {
+    "figure": "Figure %s:",
+    "table": "Table %s:"
+}
 
 templates_path = ["_templates"]
 exclude_patterns = ["_build", "Thumbs.db", ".DS_Store"]
@@ -111,3 +126,37 @@ rst_epilog = f"""
 .. |TrickVersionRequired| replace:: {_trick_minimum_version}
 .. |JEODVersionRequired| replace:: {_jeod_minimum_version}
 """
+
+def _mark_plot_labels(app, document):
+    """Move labels from the plot directive's ``only`` wrapper onto its figure.
+
+    matplotlib's own hook only recognizes ``html_only``/``latex_only`` nodes,
+    but the plot directive now emits ``only`` nodes, so :numref: can't find
+    the figure.
+    """
+    from sphinx import addnodes
+    env = app.env
+    for name, explicit in document.nametypes.items():
+        if not explicit:
+            continue
+        labelid = document.nameids[name]
+        if labelid is None:
+            continue
+        node = document.ids[labelid]
+        if not isinstance(node, addnodes.only):
+            continue
+        for fig in node.findall(lambda n: n.tagname == "figure"):
+            caption = next((c for c in fig if c.tagname == "caption"), None)
+            node["ids"].remove(labelid)
+            node["names"].remove(name)
+            fig["ids"].append(labelid)
+            fig["names"].append(name)
+            document.ids[labelid] = fig
+            env.domaindata["std"]["labels"][name] = (
+                env.docname, labelid, caption.astext() if caption else name)
+            env.domaindata["std"]["anonlabels"][name] = (env.docname, labelid)
+            break
+
+
+def setup(app):
+    app.connect("doctree-read", _mark_plot_labels)

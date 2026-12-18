@@ -1,0 +1,3 @@
+bore.axis_indices[0]
+bore.axis_indices[1]
+bore.axis_indices[2]
