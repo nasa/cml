@@ -163,6 +163,7 @@ PROGRAMMERS:
 #include "cml/models/utilities/fault_management/include/trigger_group.hh"
 #include "cml/models/utilities/fault_management/include/trigger.hh"
 #include "cml/models/utilities/fault_management/include/untyped_variable.hh"
+#include "cml/models/utilities/finite_difference/include/finite_difference.hh"
 #include "cml/models/utilities/math_utils/include/ellipsoid_intersection.hh"
 #include "cml/models/utilities/math_utils/include/math_utils.hh"
 #include "cml/models/utilities/math_utils/include/math_utils_private.hh"
