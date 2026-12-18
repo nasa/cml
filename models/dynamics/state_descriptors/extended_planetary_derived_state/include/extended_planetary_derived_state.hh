@@ -39,6 +39,7 @@ PROGRAMMERS:
 #ifndef CML_EXTENDED_PLANETARY_DERIVED_STATE_HH
 #define CML_EXTENDED_PLANETARY_DERIVED_STATE_HH
 
+#include "jeod/models/dynamics/dyn_body/include/dyn_body.hh"
 #include "jeod/models/dynamics/derived_state/include/planetary_derived_state.hh"
 #include "cml/models/dynamics/state_descriptors/range/include/range_from_pfix_reference.hh"
 #include "cml/models/dynamics/state_descriptors/range/include/range_to_pfix_reference.hh"
@@ -49,7 +50,6 @@ PROGRAMMERS:
 #include "point_to_point.hh"
 
 namespace jeod {
-class DynBody;
 class DynManager;
 }
 
