@@ -24,6 +24,8 @@ jobs:
     runs-on: ubuntu-latest
     container:
       image: rockylinux/rockylinux:9
+      env:
+        PATH: /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 
     defaults:
       run:
@@ -51,7 +53,6 @@ jobs:
           require-checksums: true
 
       - name: Set up Python virtual environment
-        shell: sh
         run: uv sync --locked
 
       # The basenames of all header files need to be unique because our include
