@@ -20,6 +20,7 @@ jobs:
     container:
       image: rockylinux/rockylinux:9
       env:
+        # Somehow, without this the container doesn't have bash on its path!
         PATH: /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 
     defaults:
