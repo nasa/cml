@@ -27,6 +27,8 @@ PROGRAMMERS:
 #include "../../include/range_from_pfix_reference.hh"
 #include "../include/range_default_data.hh"
 
+#include <cmath>
+
 namespace cml {
 
 /*****************************************************************************

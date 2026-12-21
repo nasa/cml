@@ -37,6 +37,7 @@ if (TARGET Doxygen::doxygen AND Sphinx_FOUND)
             contributing/contributing.rst
             contributing/getting-started.rst
             models/cml-namespace.rst
+            models/dynamics/boresight.rst
             models/dynamics/index.rst
             models/dynamics/pointing-ref-frame.rst
             models/environment/index.rst

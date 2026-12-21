@@ -40,6 +40,56 @@ div.version a:visited, div.version a{
     word-break: break-word;
 }
 
+/* ------------------------------------------------------------------ *
+ * data-table: a plain, LaTeX-booktabs-style table that ignores the
+ * PyData theme styling. Uniform thin black lines on every cell edge,
+ * white backgrounds, no zebra striping, no colored header separators.
+ * ------------------------------------------------------------------ */
+/* The <table> itself. Reset margins/borders and collapse so adjacent
+   cell borders merge into single lines of equal weight. */
+table.data-table {
+    border-collapse: collapse !important;
+    border: 1px solid black !important;
+    background-color: #ffffff !important;
+    box-shadow: none !important;
+    margin-left: auto;
+    margin-right: auto;
+}
+/* Every cell (header and body): equal-weight black border, white bg. */
+table.data-table th,
+table.data-table td {
+    border: 1px solid black !important;
+    background-color: #ffffff !important;
+    box-shadow: none !important;
+    padding: 4px 10px !important;
+    color: #000000 !important;
+    border-bottom: 1px solid black !important;
+    border-top: 1px solid black !important;
+    text-align: center !important;
+    vertical-align: middle !important;
+}
+/* Remove the theme's <thead>/<tr> colored separators entirely. */
+table.data-table thead,
+table.data-table thead tr,
+table.data-table tbody tr {
+    border: none !important;
+    box-shadow: none !important;
+    background-color: #ffffff !important;
+}
+/* Kill zebra striping and row-hover highlighting from the theme. */
+table.data-table tbody tr:nth-child(odd) td,
+table.data-table tbody tr:nth-child(even) td,
+table.data-table tbody tr:hover td {
+    background-color: #ffffff !important;
+}
+/* Don't force header text weight — user bolds manually. */
+table.data-table th {
+    font-weight: inherit !important;
+}
+
+/* ------------------------------------------------------------------ *
+ * Page and section titles
+ * ------------------------------------------------------------------ */
 /* Page title style */
 h1 {
     font-size: 2.4rem;
