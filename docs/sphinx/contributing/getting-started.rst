@@ -20,26 +20,14 @@ The following steps only need to be run once to set up your environment for work
 Setting up a Virtual Environment
 ++++++++++++++++++++++++++++++++
 
-The scripts which manage testing CML content leverage `TrickOps <https://github.com/nasa/trick/tree/master/share/trick/trickops>`_
-modules which themselves require valid ``python3`` `virtual environments <https://docs.python.org/3/library/venv.html>`_
-to be created and activated with content defined by ``${TRICK_HOME}/share/trick/trickops/requirements.txt``. Additionally,
-some CML model input files and various static analysis tools require non-system packages like ``numpy`` and ``gcovr``.
-
-To create and manage your virtual environment, CML recommends using `uv <https://docs.astral.sh/uv/>`_.
+Many of CML's testing and documentation generation tools require certain Python packages to be installed. To install
+them, you'll need to set up a virtual environment. To create and manage your virtual environment, use
+`uv <https://docs.astral.sh/uv/>`_.
 
 .. code-block:: shell
 
-    uv sync
+    uv sync --locked
     source .venv/bin/activate
-
-If you don't have ``uv`` installed, you can use ``pip``.
-
-.. code-block:: shell
-
-    python3 -m venv .venv
-    source .venv/bin/activate
-    pip3 install --upgrade pip
-    pip install .
 
 
 Configuring Your Environment

@@ -51,7 +51,7 @@ jobs:
           require-checksums: true
 
       - name: Set up Python virtual environment
-        run: uv sync
+        run: uv sync --locked
 
       # The basenames of all header files need to be unique because our include
       # guards only contain the all-caps basename, not the full paths to files.

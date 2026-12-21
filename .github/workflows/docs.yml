@@ -40,7 +40,7 @@ jobs:
           require-checksums: true
 
       - name: Set up Python virtual environment
-        run: uv sync
+        run: uv sync --locked
 
       - name: Clone Trick
         uses: ./.github/actions/build-trick
