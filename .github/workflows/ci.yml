@@ -64,6 +64,7 @@ jobs:
           require-checksums: true
 
       - name: Set up Python virtual environment
+        shell: sh
         run: uv sync --locked
 
       - name: Build Trick

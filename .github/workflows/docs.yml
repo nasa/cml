@@ -31,7 +31,6 @@ jobs:
           echo "CML_HOME=$GITHUB_WORKSPACE" >> "$GITHUB_ENV"
           echo "TRICK_HOME=$GITHUB_WORKSPACE/externals/trick" >> "$GITHUB_ENV"
           echo "JEOD_HOME=$GITHUB_WORKSPACE/externals/jeod" >> "$GITHUB_ENV"
-          echo "SSL_CERT_FILE=/etc/pki/tls/cert.pem" >> "$GITHUB_ENV"
 
       - name: Install uv
         uses: astral-sh/setup-uv@v10.4.0
