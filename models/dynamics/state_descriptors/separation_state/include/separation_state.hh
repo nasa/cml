@@ -19,6 +19,8 @@ PURPOSE:
 LIBRARY DEPENDENCIES:
    ((../src/separation_state.cc))
 
+PYTHON_MODULE: (cml)
+
 PROGRAMMERS:
    (((Gary Turner) (OSR) (April 2014) (Antares) (Replaces SEPKIN))
     ((Gary Turner) (OSR) (December 2014) (Antares)
@@ -41,6 +43,7 @@ PROGRAMMERS:
 #include "cml/models/utilities/subscriptions/include/subscriptions.hh"
 #include <string>
 
+namespace cml {
 
 class SeparationState : public SubscriptionBase
 {
@@ -155,4 +158,7 @@ class SeparationState : public SubscriptionBase
    void deactivate() override;
 
 };
+
+} // namespace cml
+
 #endif

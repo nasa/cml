@@ -29,6 +29,7 @@ PROGRAMMERS:
 
 #include <cmath>
 
+namespace cml {
 
 /*****************************************************************************
 launch_pad_KSC_39B
@@ -48,3 +49,5 @@ RangeDefaultData::launch_pad_KSC_39B(
   pad.reference_data.direction_type = PfixReferencePoint::topodetic;
   pad.reference_data.azimuth = M_PI_2;
 }
+
+} // namespace cml

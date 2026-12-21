@@ -88,7 +88,7 @@ The **Boresight** model computes the relative position of a *target-frame* with 
 *source-frame*, and calculates the angle between the chosen of the *source-frame* and the vector
 pointing to the *target-frame* from the *source-frame*. This model does not construct a new
 ``jeod::RefFrame``; it simply provides geometric information about the relationship between two existing
-frames. The class inherits from :cpp:class:`SubscriptionBase`, allowing the model to participate in the
+frames. The class inherits from :cpp:class:`cml::SubscriptionBase`, allowing the model to participate in the
 simulation’s activation and update lifecycle. When active, it subscribes to both the source and
 target frames so that their state will be computed by the ``jeod::DynManager``.
 
@@ -102,17 +102,17 @@ expressed in the number of bits available.
 Code Structure
 --------------
 
-.. doxygenclass:: Boresight
+.. doxygenclass:: cml::Boresight
    :members:
    :protected-members:
    :private-members:
    :undoc-members:
 
-Note: :cpp:member:`~Boresight::axis_indices` is a 3-element array of :cpp:enum:`Boresight::AxisIndex` enumerations.
+Note: :cpp:member:`~cml::Boresight::axis_indices` is a 3-element array of :cpp:enum:`cml::Boresight::AxisIndex` enumerations.
 This parameter allows for the user to define which angles the boresight
-model produces. The first element of :cpp:member:`~Boresight::axis_indices` specifies the axis from which
-:cpp:member:`~Boresight::sight_angle` is measured. Then, :cpp:member:`~Boresight::clock_angle` is measured from the second
-axis listed in :cpp:member:`~Boresight::axis_indices`
+model produces. The first element of :cpp:member:`~cml::Boresight::axis_indices` specifies the axis from which
+:cpp:member:`~cml::Boresight::sight_angle` is measured. Then, :cpp:member:`~cml::Boresight::clock_angle` is measured from the second
+axis listed in :cpp:member:`~cml::Boresight::axis_indices`
 toward the final axis, confined to the plane containing the last two axes. Each axis can also be
 flipped to its negative counterpart.
 
@@ -122,7 +122,7 @@ arbitrary axes, the model first transforms the relative state coordinates such t
 boresight axis becomes the x-axis and the second and third axes become the y-axis and z-axis,
 respectively.
 
-Note: The :cpp:member:`~Boresight::source` and :cpp:member:`~Boresight::target` members are stored as pointers rather than references because
+Note: The :cpp:member:`~cml::Boresight::source` and :cpp:member:`~cml::Boresight::target` members are stored as pointers rather than references because
 the corresponding frames may not exist at construction time. These pointes are declared ``const`` to
 prevent unintended modification of the frames. However, their const-ness must be temporarily removed
 when performing subscriptions to ensure the frames are active for the ``jeod::DynManager``.
@@ -484,7 +484,7 @@ There are two constructors you can use for this model. The default constructor t
    Boresight boresight;
 
 The custom constructor takes a reference to a string name that should be used for the
-:cpp:member:`~SubscriptionBase::subscribe_name` in :cpp:class:`SubscriptionBase`.
+:cpp:member:`~cml::SubscriptionBase::subscribe_name` in :cpp:class:`cml::SubscriptionBase`.
 
 .. code-block:: cpp
 
@@ -507,19 +507,19 @@ The ``assign_indices()`` method is overloaded to support either 3-element arrays
 positional parameters of enumeration values. It may be called at any time in the
 ``"initialization"`` stage. Its variants are:
 
-#. Each axis specified individually: :cpp:func:`void Boresight::assign_indices(const AxisIndex, const AxisIndex, const AxisIndex)`
-#. Axes specified as an array: :cpp:func:`void Boresight::assign_indices(const AxisIndex (&)[3])`
+#. Each axis specified individually: :cpp:func:`void cml::Boresight::assign_indices(const AxisIndex, const AxisIndex, const AxisIndex)`
+#. Axes specified as an array: :cpp:func:`void cml::Boresight::assign_indices(const AxisIndex (&)[3])`
 
 The ``initialize()`` method is overloaded to support different combinations of
 ``jeod::RefFrame`` and ``jeod::DynBody``. Four variants are available:
 
-#. With two reference frames: :cpp:func:`void Boresight::initialize(const jeod::RefFrame&, const jeod::RefFrame&)`
+#. With two reference frames: :cpp:func:`void cml::Boresight::initialize(const jeod::RefFrame&, const jeod::RefFrame&)`
 #. With a source body, target frame, and source vehicle point name:
-   :cpp:func:`void Boresight::initialize(const jeod::DynBody&, const jeod::RefFrame&, const std::string&)`
+   :cpp:func:`void cml::Boresight::initialize(const jeod::DynBody&, const jeod::RefFrame&, const std::string&)`
 #. With a source frame, target body, and source vehicle point name:
-   :cpp:func:`void Boresight::initialize(const jeod::RefFrame&, const jeod::DynBody&, const std::string&)`
+   :cpp:func:`void cml::Boresight::initialize(const jeod::RefFrame&, const jeod::DynBody&, const std::string&)`
 #. With a source body, target body, source vehicle point name, and source vehicle point name:
-   :cpp:func:`void Boresight::initialize(const jeod::DynBody&, const jeod::DynBody&, const std::string&, const std::string&)`
+   :cpp:func:`void cml::Boresight::initialize(const jeod::DynBody&, const jeod::DynBody&, const std::string&, const std::string&)`
 
 If a ``jeod::RefFrame`` is not provided for the source and/or target, then a ``jeod::DynBody`` must be provided
 with a known vehicle point name as the string. An empty string will be interpreted to mean the vehicle's
@@ -570,7 +570,7 @@ Exceptions
 ~~~~~~~~~~
 
 The code coverage does not include the five lines that check whether the model is enabled or active in the
-:cpp:class:`SubscriptionBase`, as including these lines wouldn’t add much validation to the model and would
+:cpp:class:`cml::SubscriptionBase`, as including these lines wouldn’t add much validation to the model and would
 require modifying the base class attributes.
 
 See detailed coverage information `here <https://coveralls.io/github/nasa/cml?branch=main>`_.

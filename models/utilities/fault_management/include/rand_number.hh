@@ -19,6 +19,8 @@ PURPOSE:
 LIBRARY DEPENDENCY:
   ((../src/rand_number.cc))
 
+PYTHON_MODULE: (cml)
+
 PROGRAMMERS:
   (((Andrew Spencer)  (OSR) (June 2015) (CR3333) (Initial version))
    ((Daniel Ghan) (OSR) (October 2021) (Antares) (Refactor for V&V)))
@@ -27,6 +29,8 @@ PROGRAMMERS:
 #define CML_RAND_NUMBER_HH
 
 #include <random>
+
+namespace cml {
 
 /*******************************************************************************
 FaultRandNumber
@@ -71,5 +75,7 @@ class FaultRandNumber {
       Whether the random number generator has been given a seed. */
     std::mt19937 rng; /* (--) Random number generator. */
 };
+
+} // namespace cml
 
 #endif
