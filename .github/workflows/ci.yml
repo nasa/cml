@@ -57,12 +57,14 @@ jobs:
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
           echo "SSL_CERT_FILE=/etc/pki/tls/cert.pem" >> "$GITHUB_ENV"
 
+      - name: Install uv
+        uses: astral-sh/setup-uv@v10.4.0
+        with:
+          version: latest-known
+          require-checksums: true
+
       - name: Set up Python virtual environment
-        run: |
-          python3 -m venv .venv
-          source .venv/bin/activate
-          pip3 install --upgrade pip
-          pip3 install .
+        run: uv sync
 
       - name: Build Trick
         uses: ./.github/actions/build-trick
