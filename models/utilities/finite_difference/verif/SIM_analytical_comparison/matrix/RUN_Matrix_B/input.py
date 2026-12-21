@@ -13,4 +13,4 @@
 # limitations under the License.
 
 exec(open("matrix/common_input_matrix.py").read())
-fd_obj.scalar_option = 'B'
+fd_obj.matrix_option = 'B'

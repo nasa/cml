@@ -13,5 +13,5 @@
 # limitations under the License.
 
 exec(open("vector/common_input_vector.py").read())
-fd_obj.scalar_option = 'C'
+fd_obj.vector_option = 'C'
 
