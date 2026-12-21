@@ -122,4 +122,5 @@ add_cml_tests(
 
     SOURCES
         mass_derivative_dynamics/test/test_mass_derivative_dynamics.cc
+        state_descriptors/boresight/test/test_boresight.cc
 )

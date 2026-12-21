@@ -286,16 +286,11 @@ Boresight::update()
 void
 Boresight::activate()
 {
-  /* The pointers cannot be const because this model will handle
-     subscriptions to the ref-frames to ensure that the frames are active */
-  auto * mutable_source = const_cast<jeod::RefFrame *>(source);
-  auto * mutable_target = const_cast<jeod::RefFrame *>(target);
-
   //  Ensure subscription to the RefFrame reference frames (this makes
   //  the DynManager compute their state)
   if (!frames_subscribed) {
-    mutable_source->subscribe();
-    mutable_target->subscribe();
+    const_cast<jeod::RefFrame *>(source)->subscribe();
+    const_cast<jeod::RefFrame *>(target)->subscribe();
     frames_subscribed = true;
   }
   active = true;
@@ -309,16 +304,11 @@ Boresight::activate()
  */
 void Boresight::deactivate()
 {
-  /* The pointers cannot be const because this model will handle
-     subscriptions to the ref-frames to ensure that the frames are active */
-  auto * mutable_source = const_cast<jeod::RefFrame *>(source);
-  auto * mutable_target = const_cast<jeod::RefFrame *>(target);
-
   /* unsubscribe to the RefFrame reference frames. This stops this
      method from requiring the DynManager to compute their state. */
   if (frames_subscribed) {
-    mutable_source->unsubscribe();
-    mutable_target->unsubscribe();
+    const_cast<jeod::RefFrame *>(source)->unsubscribe();
+    const_cast<jeod::RefFrame *>(target)->unsubscribe();
     frames_subscribed = false;
   }
   active = false;

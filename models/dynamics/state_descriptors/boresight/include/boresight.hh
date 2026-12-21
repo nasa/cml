@@ -124,7 +124,7 @@ class Boresight : public SubscriptionBase
 
  public:
   /**
-   * Default constructor
+   * Construct the boresight
    */
   Boresight() {subscribe_name = "Boresight: ";}
 
