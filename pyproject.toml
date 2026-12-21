@@ -18,19 +18,19 @@ version = "0.3.0"
 description = "The JSC Engineering EG Division Common Model Library"
 requires-python = ">= 3.9"
 dependencies = [
-    "breathe",
-    "docutils",
-    "gcovr",
-    "guardonce",
-    "matplotlib",
-    "numpy",
-    "psutil",
-    "pyyaml",
-    "regex",
-    "sphinx",
-    "sphinx-autobuild",
-    "sphinx-book-theme",
-    "sphinx-design",
+    "breathe>=4.36.0",
+    "docutils>=0.21.2",
+    "gcovr>=8.5",
+    "guardonce>=2.4.0",
+    "matplotlib>=3.9.4",
+    "numpy>=2.0.2",
+    "psutil>=7.2.2",
+    "pyyaml>=6.0.3",
+    "regex>=2026.1.15",
+    "sphinx>=7.4.7",
+    "sphinx-autobuild>=2024.10.3",
+    "sphinx-book-theme>=1.1.4",
+    "sphinx-design>=0.6.1",
 ]
 
 [project.urls]
