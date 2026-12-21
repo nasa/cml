@@ -44,6 +44,7 @@ PROGRAMMERS:
 #include <cstddef>
 #include <limits>
 
+namespace cml {
 namespace {
 
 /**
@@ -65,7 +66,7 @@ initialize_find_frame( const jeod::DynBody & body,
   }
 
   if (frame == nullptr) {
-    CMLMessage::fail ( __FILE__, __LINE__,
+    message::fail ( __FILE__, __LINE__,
       "Boresight initialization INVALID NAME:\n"
       "Could not find a vehicle point named ",vehicle_point_name," on vehicle ",
       body.name.get_name(),"\n");
@@ -143,7 +144,7 @@ void
 Boresight::initialize()
 {
   if (enabled && !initialized) {
-    CMLMessage::fail( __FILE__,__LINE__,
+    message::fail( __FILE__,__LINE__,
       "Boresight initialization requires identification of the intended\n"
       "reference frames and that has not been provided.\n"
       "Initialization failed.\n");
@@ -254,26 +255,26 @@ Boresight::update()
   // Convert from m/s to rad/s
   // if range == 0 and rel_velocity != 0, angular velocities will be
   // infinite when measured in rad/s. Unfortunately, MathUtils::divide_protected
-  // only allows for a CMLMessage::warn or a CMLMessage::fail, where a
-  // CMLMessage::error is most appropriate here 
+  // only allows for a message::warn or a message::fail, where a
+  // message::error is most appropriate here
   sight_angle_rate = sight_angle_rate_mps / range;
   if (std::isnan(sight_angle_rate) || std::isinf(sight_angle_rate)) {
     sight_angle_rate = std::copysign(0.0, sight_angle_rate_mps * range);
-    CMLMessage::error( __FILE__, __LINE__,
+    message::error( __FILE__, __LINE__,
       "Divided by zero or overflow.\n"
       "The division of ",
-      CMLMessage::printf_fmt("%8.6e", sight_angle_rate_mps), " / ",
-      CMLMessage::printf_fmt("%8.6e", range), " is div-0 or overflow,\n"
+      message::printf_fmt("%8.6e", sight_angle_rate_mps), " / ",
+      message::printf_fmt("%8.6e", range), " is div-0 or overflow,\n"
       " and the result is set as ", sight_angle_rate, ".");
   }
   clock_angle_rate = clock_angle_rate_mps / range;
   if (std::isnan(clock_angle_rate) || std::isinf(clock_angle_rate)) {
     clock_angle_rate = std::copysign(0.0, clock_angle_rate_mps * range);
-    CMLMessage::error( __FILE__, __LINE__,
+    message::error( __FILE__, __LINE__,
       "Divided by zero or overflow.\n"
       "The division of ",
-      CMLMessage::printf_fmt("%8.6e", clock_angle_rate_mps), " / ",
-      CMLMessage::printf_fmt("%8.6e", range), " is div-0 or overflow,\n"
+      message::printf_fmt("%8.6e", clock_angle_rate_mps), " / ",
+      message::printf_fmt("%8.6e", range), " is div-0 or overflow,\n"
       " and the result is set as ", clock_angle_rate, ".");
   }
 }
@@ -367,7 +368,7 @@ void Boresight::assign_indices(const AxisIndex (&axis_indices_)[3])
         break;
 
       default:
-        CMLMessage::error ( __FILE__, __LINE__,
+        message::error ( __FILE__, __LINE__,
           "Boresight axis index assignment INVALID INDEX:\n"
           "Could not assign index ",axis_indices_[i],
           " because index must be nonzero values\n"
@@ -380,7 +381,7 @@ void Boresight::assign_indices(const AxisIndex (&axis_indices_)[3])
   }
 
   if (!axis_exists[0] || !axis_exists[1] || !axis_exists[2]) {
-    CMLMessage::error ( __FILE__, __LINE__,
+    message::error ( __FILE__, __LINE__,
         "Boresight axis index assignment MISSING INDEX:\n"
         "Could not assign axes because +-x, +/-y, or +/-z is missing.\n"
         "Disabling boresight.\n");
@@ -389,3 +390,5 @@ void Boresight::assign_indices(const AxisIndex (&axis_indices_)[3])
   }
 
 }
+
+} // namespace cml

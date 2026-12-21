@@ -22,6 +22,8 @@ PURPOSE: (
 LIBRARY DEPENDENCY:
   (../src/boresight.cc)
 
+PYTHON_MODULE: (cml)
+
 PROGRAMMERS:
   (((Gary Turner) (OSR) (Aug 2023) (ANTARES) (initial)
    ((Zachary Bottorff) (OSR) (Dec 2026) (ANTARES) (Complete model)
@@ -37,6 +39,8 @@ PROGRAMMERS:
 #include "cml/models/utilities/cml_message/include/cml_message.hh"
 #include <string>
 
+namespace cml {
+
 /**
  * Computes the relative position of a target frame with respect to a source frame,
  * and calculates the angle between the chosen source frame and vector pointing to
@@ -50,7 +54,7 @@ PROGRAMMERS:
  */
 class Boresight : public SubscriptionBase
 {
- public:
+public:
   double rel_pos[3] {}; /**< (m)
     Relative position of target frame with respect to the source frame,
     expressed in the source frame. */
@@ -63,12 +67,12 @@ class Boresight : public SubscriptionBase
   double clock_angle {}; /**< (rad)
     Angle between the second source-frame axis and the projection
     of the source-frame-to-target-frame vector on the "yz-plane" in the source
-    frame. Analogous to a longitude value if the first axis is the 
+    frame. Analogous to a longitude value if the first axis is the
     north-south axis and the second axis points toward the prime
     meridian. */
   double range_rate {}; /**< (m/s)
     Rate of change of range between source and target frames, computed
-    based on the velocities of each frame. */  
+    based on the velocities of each frame. */
   double sight_angle_rate {}; /**< (rad/s)
     Rate of change of sight angle, computed based on the velocities of
     each frame and the rotation of the source frame. */
@@ -90,31 +94,31 @@ class Boresight : public SubscriptionBase
     NEG_Y_AXIS = -Y_AXIS, /**< Source-frame -Y axis */
     NEG_Z_AXIS = -Z_AXIS, /**< Source-frame -Z axis */
   };
-  
- protected:
+
+protected:
   AxisIndex axis_indices[3] = {X_AXIS, Y_AXIS, Z_AXIS}; /**< (--)
     Array of axes to specify angle definitions. #sight_angle is the angle
     between the relative position vector and the first axis. #clock_angle is the angle
     between the second axis and the relative position vector's projection on the plane
-    normal to the first axis. In the case of {X_AXIS, Y_AXIS, Z_AXIS}, sight_angle 
-    is the angle between the relative position vector and the x-axis, and clock_angle 
-    is the angle between the y-axis and the relative position vector's projection 
+    normal to the first axis. In the case of {X_AXIS, Y_AXIS, Z_AXIS}, sight_angle
+    is the angle between the relative position vector and the x-axis, and clock_angle
+    is the angle between the y-axis and the relative position vector's projection
     on the yz-plane, such that 0 indicates the y-axis and @f$ \frac{\pi}{2} @f$ indicates the z-axis.
     Negative values (i.e., NEG_X_AXIS) specify that the given axis should be inverted.
-    For typical spherical coordinates as used in physics, use 
-    {Z_AXIS, X_AXIS, Y_AXIS}. 
+    For typical spherical coordinates as used in physics, use
+    {Z_AXIS, X_AXIS, Y_AXIS}.
     The values 1, 2, and 3 may be used instead of X_AXIS, Y_AXIS, and Z_AXIS, respectively. */
   bool frames_subscribed {false}; /**< (--)
       The DynManager has subscriptions to the necessary frames on account
       of this instance. Used to determine whether to unsubscribe. */
 
- /* The state will be computed between two reference frames. These are
-    identified as "source" and "target"
-    Notes:
-    - these cannot be references because the frames may not exist at the time
-      the class is constructed.
-    - the pointers are declared const, but their const-ness must be temporarily
-      removed to perform subscriptions on the RefFrame objects */
+  /* The state will be computed between two reference frames. These are
+     identified as "source" and "target"
+     Notes:
+     - these cannot be references because the frames may not exist at the time
+       the class is constructed.
+     - the pointers are declared const, but their const-ness must be temporarily
+       removed to perform subscriptions on the RefFrame objects */
   const jeod::RefFrame * source {nullptr};  /**< (--)
     The origin of the boresight, the "from" side of the relation. */
   const jeod::RefFrame * target {nullptr};  /**< (--)
@@ -122,7 +126,7 @@ class Boresight : public SubscriptionBase
   jeod::RefFrameState rel_state; /**< (--)
     The relative state of the target frame with respect to the source state. */
 
- public:
+public:
   /**
    * Default constructor
    */
@@ -267,7 +271,7 @@ class Boresight : public SubscriptionBase
    */
   const jeod::RefFrame * get_target() const {return target;}
 
- protected:
+protected:
   /**
    * Called as part of the subscription process
    *
@@ -286,4 +290,7 @@ class Boresight : public SubscriptionBase
    */
   void deactivate() override;
 };
+
+} // namespace cml
+
 #endif
