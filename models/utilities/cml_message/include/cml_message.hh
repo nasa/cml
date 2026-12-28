@@ -49,9 +49,12 @@ enum PublishLevel {
   Debug
 };
 
+
 // Keep these methods up here to expose them to SWIG:
 void set_publish_level( PublishLevel new_level);
 PublishLevel get_publish_level();
+
+unsigned int get_message_count(PublishLevel level);
 
 // Block everything else from SWIG.
 #ifndef SWIG
