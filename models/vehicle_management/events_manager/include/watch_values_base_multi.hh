@@ -16,6 +16,8 @@
 PURPOSE: (Provides a 2-condition event structure.
           For more than 2 conditionals, use a WatchValuesSet)
 
+PYTHON_MODULE: (cml)
+
 PROGRAMMERS:
   (((Gary Turner) (OSR) (January 2020) (Antares) (enhancement)))
 **********************************************************************/
@@ -25,6 +27,8 @@ PROGRAMMERS:
 #include "watch_values_base.hh"
 #include "watch_values_base_core.hh"
 #include <list>
+
+namespace cml {
 
 template <typename A, typename B>
 class WatchValuesBase2 : public WatchValuesBaseCore
@@ -129,5 +133,7 @@ Purpose:(Unsubscribe from watch_a and watch_b to deactivate them.
     active = false;
   }
 };
+
+} // namespace cml
 
 #endif

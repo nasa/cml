@@ -49,7 +49,7 @@ class BoresightUnitSimObject: public Trick::SimObject {
 
  public:
   // Framework
-  UnitTestFramework framework;
+  cml::UnitTestFramework framework;
 
   enum InitOption {
     INIT_WITH_FRAMES,
@@ -61,7 +61,7 @@ class BoresightUnitSimObject: public Trick::SimObject {
   } init_option {INIT_WITH_FRAMES}; /* (1)
     input-file options to test different initialize methods. */
 
-  Boresight::AxisIndex axis_indices[3] {Boresight::AxisIndex::X_AXIS, Boresight::AxisIndex::Y_AXIS, Boresight::AxisIndex::Z_AXIS};
+  cml::Boresight::AxisIndex axis_indices[3] {cml::Boresight::AxisIndex::X_AXIS, cml::Boresight::AxisIndex::Y_AXIS, cml::Boresight::AxisIndex::Z_AXIS};
 
   // dependencies
   jeod::DynBody                source_body;
@@ -75,7 +75,7 @@ class BoresightUnitSimObject: public Trick::SimObject {
   jeod::DynBodyInitRotState    target_rot_init;
 
   // model instance
-  Boresight                boresight;
+  cml::Boresight               boresight;
 
   BoresightUnitSimObject( jeod::DynManager & dyn_mgr_in)
     :

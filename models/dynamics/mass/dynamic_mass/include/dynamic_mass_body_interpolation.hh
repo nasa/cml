@@ -44,6 +44,8 @@ ASSUMPTIONS AND LIMITATIONS:
 LIBRARY DEPENDENCIES:
    ((../src/dynamic_mass_body_interpolation.cc))
 
+PYTHON_MODULE: (cml)
+
 PROGRAMMERS:
    (((Gary Turner) (OSR) (March 2014)
                       (New implementation of dynamic mass for JEOD 2.x))
@@ -60,6 +62,7 @@ PROGRAMMERS:
 #include "jeod/models/dynamics/mass/include/mass_properties.hh"
 #include "cml/models/utilities/table_interp_cpp/include/table_lookup_set.hh"
 
+namespace cml {
 
 class DynamicMassBodyInterpolation {
 public:
@@ -199,5 +202,7 @@ private:
    bool initialized{false}; /* (--)
         flag to indicate whether method initialize() has been called. */
 };
+
+} // namespace cml
 
 #endif

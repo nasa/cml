@@ -71,20 +71,20 @@ TEST_F(MassDerivativeDynamicsUnitTest, InvalidConstruction) {
     using testing::_;
     using testing::HasSubstr;
 
-    testing::StrictMock<CMLMessage::Mock> cml_message_mock;
+    testing::StrictMock<cml::message::Mock> cml_message_mock;
     const double propellant_mass {};
 
     EXPECT_CALL(cml_message_mock,
-        publish(CMLMessage::Fail, _, _, HasSubstr("The position vectors are NULL"))).Times(3);
+        publish(cml::message::Fail, _, _, HasSubstr("The position vectors are NULL"))).Times(3);
 
     // Nozzle position is a null pointer.
-    const MassDerivativeDynamics test1(time, propellant_mass, inertia, r_propellant, nullptr, *dyn_body);
+    const cml::MassDerivativeDynamics test1(time, propellant_mass, inertia, r_propellant, nullptr, *dyn_body);
 
     // Propellant position is a null pointer.
-    const MassDerivativeDynamics test2(time, propellant_mass, inertia, nullptr, r_nozzle, *dyn_body);
+    const cml::MassDerivativeDynamics test2(time, propellant_mass, inertia, nullptr, r_nozzle, *dyn_body);
 
     // Both positions are null pointers.
-    const MassDerivativeDynamics test3(time, propellant_mass, inertia, nullptr, nullptr, *dyn_body);
+    const cml::MassDerivativeDynamics test3(time, propellant_mass, inertia, nullptr, nullptr, *dyn_body);
 }
 
 // Test attempting to enable velocity effects while the vehicle DynBody is not the root body.
@@ -92,10 +92,10 @@ TEST_F(MassDerivativeDynamicsUnitTest, IncludeVelocityEffectNotRootBody) {
     using testing::_;
     using testing::HasSubstr;
 
-    testing::StrictMock<CMLMessage::Mock> cml_message_mock;
+    testing::StrictMock<cml::message::Mock> cml_message_mock;
     const jeod::MassProperties propellant_mass_props {};
 
-    MassDerivativeDynamics article(time, propellant_mass_props, r_nozzle, *dyn_body);
+    cml::MassDerivativeDynamics article(time, propellant_mass_props, r_nozzle, *dyn_body);
 
     // Create a dummy parent body and attach our vehicle as its child.
     FriendlyMockDynBody parent_body;
@@ -104,7 +104,7 @@ TEST_F(MassDerivativeDynamicsUnitTest, IncludeVelocityEffectNotRootBody) {
 
     // A non-root body can't have a pseudo-dv term.
     EXPECT_CALL(cml_message_mock,
-        publish(CMLMessage::Error, _, _, HasSubstr("This not a root-body so pseudo_dv will not be applied")));
+        publish(cml::message::Error, _, _, HasSubstr("This not a root-body so pseudo_dv will not be applied")));
     article.set_include_velocity_effect(true);
 }
 
@@ -151,7 +151,7 @@ TEST_P(MassDerivativeDynamicsSweepTest, Update) {
     jeod::Vector3::copy(scenario.initial_ang_vel.data(), dyn_body->composite_body.state.rot.ang_vel_this);
     jeod::Vector3::copy(scenario.r_nozzle.data(), r_nozzle);
 
-    MassDerivativeDynamics article(time, mass, inertia, r_propellant, r_nozzle, *dyn_body);
+    cml::MassDerivativeDynamics article(time, mass, inertia, r_propellant, r_nozzle, *dyn_body);
     article.subscribe();
     article.initialize();
 

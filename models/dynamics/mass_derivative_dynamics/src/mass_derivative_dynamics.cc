@@ -38,6 +38,7 @@ PROGRAMMERS:
 #include "cml/models/utilities/math_utils/include/math_utils.hh"
 #include <cstddef>
 
+namespace cml {
 
 /*****************************************************************************
 Constructor
@@ -78,7 +79,7 @@ MassDerivativeDynamics::MassDerivativeDynamics(
   inertia_history.resize(6);
   if (R_nozzle == nullptr ||
       R_propellant == nullptr) {
-    CMLMessage::fail(
+    message::fail(
       __FILE__,__LINE__,"Invalid construction\n",
       "The position vectors are NULL.\n");
   }
@@ -140,7 +141,7 @@ MassDerivativeDynamics::set_include_velocity_effect( bool flag)
   // accepting the instruction; leave without effecting the change if it is not.
   if (flag && !include_velocity_effect) {
     if (!body.is_root_body()) {
-      CMLMessage::error(
+      message::error(
         __FILE__,__LINE__,"Invalid application of pseudo_dv\n",
         "The pseudo_dv term can only be applied to a root body.\n"
         "This not a root-body so pseudo_dv will not be applied.\n");
@@ -424,3 +425,5 @@ MassDerivativeDynamics::modify_velocity()
                      body.composite_body);
   body.propagate_state();
 }
+
+} // namespace cml

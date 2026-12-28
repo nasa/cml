@@ -31,6 +31,8 @@ PROGRAMMERS:
 
 #include <cmath>
 
+namespace cml {
+
 /*****************************************************************************
 Constructor
 *****************************************************************************/
@@ -88,3 +90,5 @@ GravityFidelityManager::update()
   grav_controls.spherical = new_degree_order == 0;
   grav_controls.set_degree_order(new_degree_order, new_degree_order);
 }
+
+} // namespace cml
