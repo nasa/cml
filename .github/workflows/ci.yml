@@ -19,6 +19,9 @@ jobs:
     runs-on: ubuntu-latest
     container:
       image: rockylinux/rockylinux:9
+      env:
+        # Somehow, without this the container doesn't have bash on its path!
+        PATH: /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 
     defaults:
       run:
@@ -57,12 +60,14 @@ jobs:
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
           echo "SSL_CERT_FILE=/etc/pki/tls/cert.pem" >> "$GITHUB_ENV"
 
+      - name: Install uv
+        uses: astral-sh/setup-uv@v10.4.0
+        with:
+          version: latest-known
+          require-checksums: true
+
       - name: Set up Python virtual environment
-        run: |
-          python3 -m venv .venv
-          source .venv/bin/activate
-          pip3 install --upgrade pip
-          pip3 install .
+        run: uv sync --locked
 
       - name: Build Trick
         uses: ./.github/actions/build-trick
