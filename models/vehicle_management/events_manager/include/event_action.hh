@@ -233,17 +233,16 @@ class EventActionLogNowGroup : public EventActionBase {
     name, just use "group_name".*/
   std::string group_name; /* (--)
     If this is used for a specific group, this is the group name.*/
- public:
-  EventActionLogNowGroup(TrickLogging & logging_in)
+
+  explicit EventActionLogNowGroup(TrickLogging & logging_in)
      :
-     logging(logging_in),
-     group_name()
-  {};
-  bool specific_execution() {
+     logging(logging_in)
+  {}
+  bool specific_execution() override {
     if (group_name_list.empty()) {
       process_group( group_name);
     } else {
-      for (std::string & name : group_name_list) {
+      for (const std::string & name : group_name_list) {
         process_group (name);
       }
     }
@@ -253,12 +252,12 @@ class EventActionLogNowGroup : public EventActionBase {
   void process_group( const std::string & group_name_)
   {
     Trick::DataRecordGroup * drg = logging.get_group( group_name_);
-    if (drg) {
+    if (drg != nullptr) {
       logging.log_now(*drg);
     }
   }
  private:
-  EventActionLogNowGroup (const EventActionLogNowGroup& rhs);
-  EventActionLogNowGroup& operator = (const EventActionLogNowGroup& rhs);
+  EventActionLogNowGroup (const EventActionLogNowGroup& rhs) = delete;
+  EventActionLogNowGroup& operator = (const EventActionLogNowGroup& rhs = delete;
 };
 #endif

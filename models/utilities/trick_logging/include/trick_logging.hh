@@ -116,10 +116,11 @@ class TrickLogging {
     }
     /***************************************************************************/
     void log_now (Trick::DataRecordGroup & drg) {
+      // data_record() function works only on DR_Always
+      // Temporarily change frequency to DR_Always, then change back
       const Trick::DR_Freq freq_prev = drg.freq;
-      if (freq_prev != Trick::DR_Freq::DR_Always) {
-        drg.set_freq(Trick::DR_Freq::DR_Always);
-      }
+      drg.set_freq(Trick::DR_Freq::DR_Always);
+
       if (drg.record) {
         drg.data_record(exec_get_sim_time());
       }
@@ -129,11 +130,9 @@ class TrickLogging {
         drg.write_data(true);
         drg.disable();
       }
-      if (freq_prev != Trick::DR_Freq::DR_Always) {
-        drg.set_freq(freq_prev);
+      drg.set_freq(freq_prev);
       }
     }
-
 
     /***************************************************************************
     Log everything "now" and reset the next log time to be the next multiple
@@ -159,15 +158,8 @@ class TrickLogging {
       // data_record() function works only on DR_Always
       // Temporarily change frequency to DR_Always, then change back
       const Trick::DR_Freq freq_prev = drg.freq;
-      if (freq_prev != Trick::DR_Freq::DR_Always) {
-        drg.set_freq(Trick::DR_Freq::DR_Always);
-      }
       drg.data_record(exec_get_sim_time());
-
-      // Reset frequency if needed
-      if (freq_prev != Trick::DR_Freq::DR_Always) {
-        drg.set_freq(freq_prev);
-      }
+      drg.set_freq(freq_prev);
     }
 
     void reset_next_call_time() {
