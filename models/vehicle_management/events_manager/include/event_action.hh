@@ -258,6 +258,6 @@ class EventActionLogNowGroup : public EventActionBase {
   }
  private:
   EventActionLogNowGroup (const EventActionLogNowGroup& rhs) = delete;
-  EventActionLogNowGroup& operator = (const EventActionLogNowGroup& rhs = delete;
+  EventActionLogNowGroup& operator = (const EventActionLogNowGroup& rhs) = delete;
 };
 #endif
