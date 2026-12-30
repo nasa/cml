@@ -120,7 +120,6 @@ class TrickLogging {
       // Temporarily change frequency to DR_Always, then change back
       const Trick::DR_Freq freq_prev = drg.freq;
       drg.set_freq(Trick::DR_Freq::DR_Always);
-
       if (drg.record) {
         drg.data_record(exec_get_sim_time());
       }
@@ -131,7 +130,6 @@ class TrickLogging {
         drg.disable();
       }
       drg.set_freq(freq_prev);
-      }
     }
 
     /***************************************************************************
