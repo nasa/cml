@@ -238,6 +238,9 @@ class EventActionLogNowGroup : public EventActionBase {
      :
      logging(logging_in)
   {}
+  EventActionLogNowGroup (const EventActionLogNowGroup& rhs) = delete;
+  EventActionLogNowGroup& operator = (const EventActionLogNowGroup& rhs) = delete;
+
   bool specific_execution() override {
     if (group_name_list.empty()) {
       process_group( group_name);
@@ -256,8 +259,5 @@ class EventActionLogNowGroup : public EventActionBase {
       logging.log_now(*drg);
     }
   }
- private:
-  EventActionLogNowGroup (const EventActionLogNowGroup& rhs) = delete;
-  EventActionLogNowGroup& operator = (const EventActionLogNowGroup& rhs) = delete;
 };
 #endif
