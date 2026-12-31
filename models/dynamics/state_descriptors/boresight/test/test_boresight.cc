@@ -107,6 +107,20 @@ TEST(Boresight, Construction) {
     EXPECT_EQ(name_input.subscribe_name, "Boresight: test article: ");
 }
 
+// Test calling the no-argument initialize() method.
+TEST(Boresight, InitializeNoArguments) {
+    using testing::_;
+    using testing::HasSubstr;
+
+    testing::StrictMock<CMLMessage::Mock> cml_message_mock;
+
+    EXPECT_CALL(cml_message_mock,
+        publish(CMLMessage::Fail, _, _, HasSubstr("Initialization failed")));
+    Boresight article;
+    article.initialize();
+    EXPECT_FALSE(article.is_initialized());
+}
+
 // Attempt to initialize the boresight while the model is disabled.
 TEST_F(BoresightUnitTest, InitializeWhileDisabled) {
     Boresight article;
@@ -142,7 +156,7 @@ TEST_F(BoresightUnitTest, InitializeWithFrames) {
     EXPECT_TRUE(article.is_active());
 }
 
-// Initialize the model with a source point and a reference frame.
+// Initialize the model with a source point and a target reference frame.
 TEST_F(BoresightUnitTest, InitializeWithSourcePoint) {
     // Case 1: Point name provided.
     {
@@ -162,6 +176,66 @@ TEST_F(BoresightUnitTest, InitializeWithSourcePoint) {
     {
         Boresight article;
         article.initialize(*source_body, target_body->composite_body);
+        EXPECT_EQ(article.get_source(), &source_body->composite_body);
+        EXPECT_EQ(article.get_target(), &target_body->composite_body);
+
+        article.subscribe();
+        EXPECT_TRUE(article.is_initialized());
+        EXPECT_TRUE(article.is_active());
+    }
+}
+
+// Initialize the model with a source reference frame and target point.
+TEST_F(BoresightUnitTest, InitializeWithTargetPoint) {
+    // Case 1: Point name provided.
+    {
+        Boresight article;
+        article.initialize(source_body->composite_body, *target_body, "Target Point");
+        const auto* expected_target_point = target_body->find_vehicle_point("Target Point");
+        EXPECT_NE(expected_target_point, nullptr);
+        EXPECT_EQ(article.get_source(), &source_body->composite_body);
+        EXPECT_EQ(article.get_target(), expected_target_point);
+
+        article.subscribe();
+        EXPECT_TRUE(article.is_initialized());
+        EXPECT_TRUE(article.is_active());
+    }
+
+    // Case 2: Point name not provided. Composite body used.
+    {
+        Boresight article;
+        article.initialize(source_body->composite_body, *target_body);
+        EXPECT_EQ(article.get_source(), &source_body->composite_body);
+        EXPECT_EQ(article.get_target(), &target_body->composite_body);
+
+        article.subscribe();
+        EXPECT_TRUE(article.is_initialized());
+        EXPECT_TRUE(article.is_active());
+    }
+}
+
+// Initialize the model with a source point and target point.
+TEST_F(BoresightUnitTest, InitializeWithSourceAndTargetPoints) {
+    // Case 1: Point names provided.
+    {
+        Boresight article;
+        article.initialize(*source_body, *target_body, "Source Point", "Target Point");
+        const auto* expected_source_point = source_body->find_vehicle_point("Source Point");
+        const auto* expected_target_point = target_body->find_vehicle_point("Target Point");
+        EXPECT_NE(expected_source_point, nullptr);
+        EXPECT_NE(expected_target_point, nullptr);
+        EXPECT_EQ(article.get_source(), expected_source_point);
+        EXPECT_EQ(article.get_target(), expected_target_point);
+
+        article.subscribe();
+        EXPECT_TRUE(article.is_initialized());
+        EXPECT_TRUE(article.is_active());
+    }
+
+    // Case 2: Point names not provided. Composite bodies used.
+    {
+        Boresight article;
+        article.initialize(*source_body, *target_body);
         EXPECT_EQ(article.get_source(), &source_body->composite_body);
         EXPECT_EQ(article.get_target(), &target_body->composite_body);
 

@@ -73,6 +73,41 @@ initialize_find_frame( const jeod::DynBody & body,
   return frame;
 }
 
+/**
+ * Determine whether the provided axis indices form a valid right-handed basis
+ *
+ * The basis is right-handed when its scalar triple product is positive:
+ * $$ (\mathbf{a}_0 \times \mathbf{a}_1) \cdot \mathbf{a}_2 > 0 $$
+ *
+ * @param[in] axis_indices The source-frame axes
+ * @return `true` if the provided axes form a right-handed basis
+ *
+ * @pre The indices have been checked to make sure each value is within [-3, -1]
+ *      or [1, 3].
+ */
+bool
+is_valid_basis(const Boresight::AxisIndex (&axis_indices)[3])
+{
+  // Convert the unsigned axis value to its zero-based Cartesian component and apply its
+  // direction sign.
+  const auto to_unit_vector = [](const Boresight::AxisIndex axis, double (&vector)[3]) {
+    const auto component = static_cast<std::size_t>(std::abs(axis) - 1);
+    vector[component] = std::copysign(1.0, axis);
+  };
+
+  // Convert the signed axis indices to signed Cartesian unit vectors.
+  double axis_0[3] {};
+  double axis_1[3] {};
+  double axis_2[3] {};
+  to_unit_vector(axis_indices[0], axis_0);
+  to_unit_vector(axis_indices[1], axis_1);
+  to_unit_vector(axis_indices[2], axis_2);
+
+  double cross_product[3];
+  jeod::Vector3::cross(axis_0, axis_1, cross_product);
+  return jeod::Vector3::dot(cross_product, axis_2) > 0.0;
+}
+
 }
 
 // Initialize the model with two existing reference frames
@@ -327,55 +362,43 @@ void Boresight::assign_indices( const AxisIndex axis_a,
 // Assign new values to axis_indices
 void Boresight::assign_indices(const AxisIndex (&axis_indices_)[3])
 {
-  // Save the current state of axis_indices in case of failure
-  const AxisIndex old_axis_indices[3] {axis_indices[0],
-                                       axis_indices[1],
-                                       axis_indices[2]};
-
-  // Track whether X_AXIS or NEG_X_AXIS, Y_AXIS or NEG_Y_AXIS, and Z_AXIS or NEG_Z_AXIS
-  // are present
-  bool axis_exists[3] = {false, false, false};
-
-  for (std::size_t i = 0; i < 3; ++i) {
-    switch (axis_indices_[i]) {
-      case X_AXIS:
-      case NEG_X_AXIS:
-        axis_exists[0] = true;
-        axis_indices[i] = axis_indices_[i];
-        break;
-
-      case Y_AXIS:
-      case NEG_Y_AXIS:
-        axis_exists[1] = true;
-        axis_indices[i] = axis_indices_[i];
-        break;
-        
-      case Z_AXIS:
-      case NEG_Z_AXIS:
-        axis_exists[2] = true;
-        axis_indices[i] = axis_indices_[i];
-        break;
-
-      default:
-        CMLMessage::error ( __FILE__, __LINE__,
+  // Store the presence of each axis (X, Y, Z) in a bit mask. Loop over each input
+  // and make sure each axis is present only once.
+  unsigned int axis_presence = 0U;
+  for (const int index : axis_indices_) {
+    if (index == 0 || index < -3 || index > 3) {
+      CMLMessage::error( __FILE__, __LINE__,
           "Boresight axis index assignment INVALID INDEX:\n"
-          "Could not assign index ",axis_indices_[i],
+          "Could not assign index ", index,
           " because index must be nonzero values\n"
           "between -3 and 3, inclusive.\n"
           "Disabling boresight.\n");
-        std::copy(old_axis_indices, std::end(old_axis_indices), axis_indices);
-        disable();
-        return;
+      disable();
+      return;
     }
+
+    // A previously set bit means both signed directions of one source-frame
+    // axis were specified, such as X_AXIS and NEG_X_AXIS.
+    const auto axis_bit = 1U << static_cast<unsigned int>(std::abs(index) - 1);
+    if ((axis_presence & axis_bit) != 0U) {
+      CMLMessage::error(
+          __FILE__, __LINE__,
+          "Boresight axis index assignment DUPLICATE INDEX:\n"
+          "Could not assign axes because an X, Y, or Z axis was specified "
+          "more than once.\n"
+          "Disabling boresight.\n");
+      disable();
+      return;
+    }
+
+    axis_presence |= axis_bit;
   }
 
-  if (!axis_exists[0] || !axis_exists[1] || !axis_exists[2]) {
-    CMLMessage::error ( __FILE__, __LINE__,
-        "Boresight axis index assignment MISSING INDEX:\n"
-        "Could not assign axes because +-x, +/-y, or +/-z is missing.\n"
-        "Disabling boresight.\n");
-    std::copy(old_axis_indices, std::end(old_axis_indices), axis_indices);
-    disable();
+  // Warn the user if this is a left-handed basis.
+  if (!is_valid_basis(axis_indices_)) {
+    CMLMessage::warn(__FILE__, __LINE__,
+      "Boresight axis index assignment received a left-handed basis.");
   }
 
+  std::copy(axis_indices_, std::end(axis_indices_), axis_indices);
 }
