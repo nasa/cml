@@ -1,4 +1,4 @@
-# Copyright 2026 National Aeronautics and Space Administration
+# Copyright 2027 National Aeronautics and Space Administration
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -17,6 +17,7 @@ header:
     spdx-id: Apache-2.0
     copyright-owner: National Aeronautics and Space Administration
     software-name: CML
+    copyright-year: 2027
   comment: on-failure
   paths:
     - '**/*.{hh,cc,py,mk,m,pl,yaml,toml}'
